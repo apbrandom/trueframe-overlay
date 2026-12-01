@@ -1,0 +1,46 @@
+# Publishes a GitHub release when a version tag (v*) is pushed.
+# Text comes from .github/release-template.md + docs/release-notes/<tag>.md
+# (English notes, a line "---RU---", Russian notes). Tags with a "-" (v0.3.0-beta) become pre-releases.
+name: Release
+
+on:
+  push:
+    tags: ['v*']
+
+permissions:
+  contents: write
+
+jobs:
+  release:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Build release text
+        env:
+          TAG: ${{ github.ref_name }}
+        run: |
+          notes="docs/release-notes/${TAG}.md"
+          if [ ! -f "$notes" ]; then echo "::error::Missing $notes - add release notes for $TAG and re-push the tag"; exit 1; fi
+          python3 - <<'PY'
+          import os
+          tag = os.environ["TAG"]
+          notes = open(f"docs/release-notes/{tag}.md", encoding="utf-8").read()
+          en, _, ru = notes.partition("---RU---")
+          text = open(".github/release-template.md", encoding="utf-8").read()
+          text = text.replace("{{TAG}}", tag).replace("{{EN}}", en.strip()).replace("{{RU}}", (ru or en).strip())
+          open("release-body.md", "w", encoding="utf-8").write(text)
+          PY
+
+      - name: Publish release
+        env:
+          GH_TOKEN: ${{ github.token }}
+          TAG: ${{ github.ref_name }}
+        run: |
+          pre=""
+          case "$TAG" in *-*) pre="--prerelease" ;; esac
+          if gh release view "$TAG" >/dev/null 2>&1; then
+            gh release edit "$TAG" --title "TrueFrame Overlay $TAG" --notes-file release-body.md $pre
+          else
+            gh release create "$TAG" --verify-tag --title "TrueFrame Overlay $TAG" --notes-file release-body.md $pre
+          fi
