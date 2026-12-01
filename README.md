@@ -12,11 +12,15 @@ A minimalist overlay for RivaTuner Statistics Server (RTSS) with labels in Engli
 [![License: MIT](https://img.shields.io/github/license/apbrandom/trueframe-overlay)](LICENSE)
 ![Windows 10 | 11](https://img.shields.io/badge/Windows-10%20%7C%2011-0078D4)
 
-<img src="docs/screenshot.png" alt="TrueFrame Overlay: English and Russian panels, strip">
+<img src="docs/ingame.jpg" alt="TrueFrame Overlay in GTA V">
 
-<sub>Left to right: English panel, Russian panel, Russian panel without frame generation. Bottom: the strip style.</sub>
+<sub>Russian panel in GTA V, 3840×2160, frame generation x2.</sub>
 
 ## Design
+
+<img src="docs/screenshot.png" alt="TrueFrame Overlay: English and Russian panels, strip">
+
+<sub>Approximate look of every variant. Left to right: English panel, Russian panel, Russian panel without frame generation. Bottom: the strip style.</sub>
 
 - **Two styles:** a panel in the corner of the screen or a one-line strip at the top.
 - **English or Russian** labels.
@@ -39,7 +43,7 @@ A minimalist overlay for RivaTuner Statistics Server (RTSS) with labels in Engli
 **Base FPS.** PresentMon (part of RTSS) counts every frame shown on the screen, generated ones included. TrueFrame detects the frame generation multiplier from the rhythm of the frames: with FG x2 every game frame is followed by one generated frame with a near-zero interval, with x3 by two. Base FPS = displayed FPS / multiplier. It is the number of frames the game renders itself, and input latency follows it.
 
 - Base FPS is lower than FPS with frame generation off: frame generation itself uses part of the GPU. To judge GPU performance, turn frame generation off.
-- After frame generation is switched on or off, the multiplier updates within about 10 seconds.
+- The multiplier is detected from the last 1024 frames, so after a change it updates within about 10 seconds. This happens when frame generation is switched on or off, and also in menus, on pause or loading screens, where games often turn frame generation off or cap FPS. During these seconds base FPS and the multiplier may be off; they recover by themselves.
 - Driver-level frame generation (AMD Fluid Motion Frames, NVIDIA Smooth Motion) may not be detected.
 
 **1% Low.** The FPS of the slowest 1% of the last ~1000 frames. If 1% Low is far below FPS, the game stutters even when the average FPS is high.
