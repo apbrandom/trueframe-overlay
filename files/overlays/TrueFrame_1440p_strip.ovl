@@ -1,0 +1,544 @@
+[Master]
+Implementation=2
+FontFace=Segoe UI Semibold
+FontHeight=-19
+FontWeight=400
+ZoomRatio=1
+[Settings]
+Name=TrueFrame Overlay
+EnvVars=PM_RefreshPeriod=16;PM_DisplayDelay=3000;PM_ProcessId=1
+RefreshPeriod=1000
+LockUserSettings=1
+EmbeddedImage=
+PingAddr=
+[General]
+Sources=41
+Tables=0
+Layers=22
+[Source0]
+Name=CPU usage
+Units=%
+Format=
+Formula=
+Provider=HAL
+ID=CPU usage
+[Source1]
+Name=CPU usage max
+Units=%
+Format=
+Formula=
+Provider=HAL
+ID=CPU usage max
+[Source2]
+Name=CPU temperature
+Units=C
+Format=
+Formula=
+Provider=HAL
+ID=CPU temperature
+[Source3]
+Name=CPU temperature
+Units=C
+Format=
+Formula=
+Provider=HwInfo
+SensorInst=0
+ReadingType=1
+ReadingName=CPU Package,CPU (Tctl/Tdie)
+[Source4]
+Name=CPU temperature
+Units=C
+Format=
+Formula=
+Provider=AIDA
+ID=TCPUPKG,TCPU
+[Source5]
+Name=CPU temperature
+Units=C
+Format=
+Formula=
+Provider=MSI Afterburner
+SrcId=00000080
+Gpu=FFFFFFFF
+SrcName=
+[Source6]
+Name=CPU temperature
+Units=C
+Format=
+Formula=
+Provider=LHM
+ID=/amdcpu/0/temperature/0,/amdcpu/0/temperature/1,/amdcpu/0/temperature/2,/amdcpu/0/temperature/3,/amdcpu/0/temperature/4,/amdcpu/0/temperature/5
+[Source7]
+Name=CPU clock
+Units=MHz
+Format=
+Formula=
+Provider=HAL
+ID=CPU clock
+[Source8]
+Name=CPU clock
+Units=MHz
+Format=
+Formula=
+Provider=LHM
+ID=/amdcpu/0/clock/1,/amdcpu/0/clock/2,/amdcpu/0/clock/3,/amdcpu/0/clock/0
+[Source9]
+Name=CPU power
+Units=W
+Format=%.1f
+Formula=
+Provider=HAL
+ID=CPU power
+[Source10]
+Name=CPU power
+Units=W
+Format=%.1f
+Formula=
+Provider=HwInfo
+SensorInst=0
+ReadingType=5
+ReadingName=CPU Package Power,CPU Package Power (SMU)
+[Source11]
+Name=CPU power
+Units=W
+Format=%.1f
+Formula=
+Provider=AIDA
+ID=PCPUPKG
+[Source12]
+Name=CPU power
+Units=W
+Format=%.1f
+Formula=
+Provider=MSI Afterburner
+SrcId=00000100
+Gpu=FFFFFFFF
+SrcName=
+[Source13]
+Name=CPU power
+Units=W
+Format=%.1f
+Formula=
+Provider=LHM
+ID=/amdcpu/0/power/0,/amdcpu/0/power/1,/amdcpu/0/power/2,/amdcpu/0/power/3
+[Source14]
+Name=GPU1 usage
+Units=%
+Format=
+Formula=
+Provider=HAL
+ID=GPU1 usage
+[Source15]
+Name=GPU1 temperature
+Units=C
+Format=
+Formula=
+Provider=HAL
+ID=GPU1 temperature
+[Source16]
+Name=GPU1 clock
+Units=MHz
+Format=
+Formula=
+Provider=HAL
+ID=GPU1 clock
+[Source17]
+Name=GPU1 power
+Units=W
+Format=%.1f
+Formula=
+Provider=HAL
+ID=GPU1 power
+[Source18]
+Name=GPU1 memory usage
+Units=GB
+Format=%.1f
+Formula=x/1024
+Provider=HAL
+ID=GPU1 memory usage
+[Source19]
+Name=GPU1 total memory
+Units=GB
+Format=%.1f
+Formula=x/1024
+Provider=HAL
+ID=GPU1 total memory
+[Source20]
+Name=RAM usage
+Units=GB
+Format=%.1f
+Formula=x/1024
+Provider=HAL
+ID=RAM usage
+[Source21]
+Name=Total RAM
+Units=GB
+Format=%.1f
+Formula=x/1024
+Provider=HAL
+ID=Total RAM
+[Source22]
+Name=RAM usage percent
+Units=%
+Format=
+Formula=
+Provider=HAL
+ID=RAM usage percent
+[Source23]
+Name=msBetweenPresents
+Units=ms
+Format=
+Formula=
+Provider=PresentMon
+ID=msBetweenPresents
+[Source24]
+Name=msBetweenDisplayChange
+Units=ms
+Format=
+Formula=
+Provider=PresentMon
+ID=msBetweenDisplayChange
+[Source25]
+Name=PMp90
+Units=ms
+Format=%.1f
+Formula=percentile(msBetweenPresents,90)
+Provider=HAL
+ID=Stub
+[Source26]
+Name=PMp71
+Units=ms
+Format=%.1f
+Formula=percentile(msBetweenPresents,71)
+Provider=HAL
+ID=Stub
+[Source27]
+Name=PMp60
+Units=ms
+Format=%.1f
+Formula=percentile(msBetweenPresents,60)
+Provider=HAL
+ID=Stub
+[Source28]
+Name=PMp40
+Units=ms
+Format=%.1f
+Formula=percentile(msBetweenPresents,40)
+Provider=HAL
+ID=Stub
+[Source29]
+Name=FGMult
+Units=x
+Format=%.0f
+Formula=1+(PMp40<0.3*PMp90)+(PMp60<0.3*PMp90)+(PMp71<0.3*PMp90)
+Provider=HAL
+ID=Stub
+[Source30]
+Name=FGActive
+Units=
+Format=
+Formula=if(validate(FGMult),FGMult>1,0)
+Provider=HAL
+ID=Stub
+[Source31]
+Name=NotFG
+Units=
+Format=
+Formula=1-FGActive
+Provider=HAL
+ID=Stub
+[Source32]
+Name=RealFPS
+Units=FPS
+Format=%.0f
+Formula=FrameratePresented/FGMult
+Provider=HAL
+ID=Stub
+[Source33]
+Name=IsPresentMonDataAvailable
+Units=
+Format=
+Formula=validate(x)
+Provider=PresentMon
+ID=msBetweenPresents
+[Source34]
+Name=FrameratePresented1Dot0PLow
+Units=FPS
+Format=%.0f
+Formula=1000/percentile(msBetweenPresents,99)
+Provider=HAL
+ID=Stub
+[Source35]
+Name=FrameratePresented
+Units=FPS
+Format=%.0f
+Formula=
+Provider=PresentMon
+ID=FrameratePresented
+[Source36]
+Name=HookFPS
+Units=
+Format=
+Formula=if(validate(Framerate),Framerate>0,0)
+Provider=HAL
+ID=Stub
+[Source37]
+Name=FrametimeAvg
+Units=ms
+Format=%.1f
+Formula=swavg(msBetweenDisplayChange,60)
+Provider=HAL
+ID=Stub
+[Source38]
+Name=FrametimeMax
+Units=ms
+Format=%.0f
+Formula=swmax(msBetweenDisplayChange,300)
+Provider=HAL
+ID=Stub
+[Source39]
+Name=Battery
+Units=%
+Format=%.0f
+Formula=
+Provider=LHM
+ID=/battery/*/level/0,/battery/level/0
+[Source40]
+Name=HasBattery
+Units=
+Format=
+Formula=validate(Battery)
+Provider=HAL
+ID=Stub
+[Layer0]
+Name=Background
+Text=
+PositionX=0
+PositionY=0
+ExtentX=-101
+ExtentY=-1
+ExtentOrigin=0
+FixedAlignment=1
+BgndColor=E61A1A1E
+[Layer1]
+Name=Background battery
+Text=
+PositionX=-101
+PositionY=0
+ExtentX=-11
+ExtentY=-1
+ExtentOrigin=0
+FixedAlignment=1
+BgndColor=E61A1A1E
+VisibilitySource=HasBattery
+[Layer2]
+Name=FPS label
+Text=FPS
+PositionX=-1
+PositionY=0
+ExtentX=-4
+ExtentY=-1
+ExtentOrigin=3
+FixedAlignment=1
+Size=80
+TextColor=FF8A1E
+[Layer3]
+Name=FPS fg
+Text=<IF HookFPS><FR><ELSE>%FrameratePresented%<IF> (%RealFPS%)
+PositionX=-5
+PositionY=0
+ExtentX=-9
+ExtentY=-1
+ExtentOrigin=5
+FixedAlignment=1
+TextColor=FF8A1E
+VisibilitySource=FGActive
+[Layer4]
+Name=FPS
+Text=<IF HookFPS><FR><ELSE>%FrameratePresented%<IF>
+PositionX=-5
+PositionY=0
+ExtentX=-9
+ExtentY=-1
+ExtentOrigin=5
+FixedAlignment=1
+TextColor=FF8A1E
+VisibilitySource=NotFG
+[Layer5]
+Name=1% LOW label
+Text=1% LOW
+PositionX=-16
+PositionY=0
+ExtentX=-6
+ExtentY=-1
+ExtentOrigin=3
+FixedAlignment=1
+Size=80
+TextColor=C8C8CC
+VisibilitySource=IsPresentMonDataAvailable
+[Layer6]
+Name=Lows
+Text=%FrameratePresented1Dot0PLow%
+PositionX=-22
+PositionY=0
+ExtentX=-4
+ExtentY=-1
+ExtentOrigin=5
+FixedAlignment=1
+TextColor=FFFFFF
+VisibilitySource=IsPresentMonDataAvailable
+[Layer7]
+Name=Graph bg
+Text=
+PositionX=-28
+PositionY=0
+ExtentX=-8
+ExtentY=-1
+ExtentOrigin=0
+FixedAlignment=1
+BgndColor=FF0E0E12
+[Layer8]
+Name=Graph line
+Text=<G=msBetweenDisplayChange,0,0,1,0,50,0>
+PositionX=-28
+PositionY=0
+ExtentX=-8
+ExtentY=-1
+ExtentOrigin=0
+FixedAlignment=1
+TextColor=FFFF8A1E
+[Layer9]
+Name=Frametime
+Text=%FrametimeAvg% ms
+PositionX=-37
+PositionY=0
+ExtentX=-7
+ExtentY=-1
+ExtentOrigin=5
+FixedAlignment=1
+TextColor=FFFFFF
+VisibilitySource=IsPresentMonDataAvailable
+[Layer10]
+Name=GPU label
+Text=GPU
+PositionX=-46
+PositionY=0
+ExtentX=-4
+ExtentY=-1
+ExtentOrigin=3
+FixedAlignment=1
+Size=80
+TextColor=5CD65C
+[Layer11]
+Name=GPU usage
+Text=%GPU1 usage% %
+PositionX=-50
+PositionY=0
+ExtentX=-5
+ExtentY=-1
+ExtentOrigin=5
+FixedAlignment=1
+TextColor=5CD65C
+[Layer12]
+Name=GPU temp
+Text=%GPU1 temperature% °C
+PositionX=-55
+PositionY=0
+ExtentX=-6
+ExtentY=-1
+ExtentOrigin=5
+FixedAlignment=1
+TextColor=FFFFFF,,75,FFD60A,75,85,FF453A,85,(GPU1 temperature,0)
+[Layer13]
+Name=GPU power
+Text=%GPU1 power% W
+PositionX=-61
+PositionY=0
+ExtentX=-8
+ExtentY=-1
+ExtentOrigin=5
+FixedAlignment=1
+TextColor=FFFFFF
+[Layer14]
+Name=CPU label
+Text=CPU
+PositionX=-71
+PositionY=0
+ExtentX=-4
+ExtentY=-1
+ExtentOrigin=3
+FixedAlignment=1
+Size=80
+TextColor=4DA6FF
+[Layer15]
+Name=CPU usage
+Text=%CPU usage% %
+PositionX=-75
+PositionY=0
+ExtentX=-5
+ExtentY=-1
+ExtentOrigin=5
+FixedAlignment=1
+TextColor=FFFFFF,,85,FFD60A,85,95,FF453A,95,(CPU usage,0)
+[Layer16]
+Name=CPU temp
+Text=%CPU temperature% °C
+PositionX=-80
+PositionY=0
+ExtentX=-6
+ExtentY=-1
+ExtentOrigin=5
+FixedAlignment=1
+TextColor=FFFFFF,,85,FFD60A,85,95,FF453A,95,(CPU temperature,0)
+[Layer17]
+Name=RAM label
+Text=RAM
+PositionX=-88
+PositionY=0
+ExtentX=-4
+ExtentY=-1
+ExtentOrigin=3
+FixedAlignment=1
+Size=80
+TextColor=B67CF5
+[Layer18]
+Name=RAM used
+Text=%RAM usage% GB
+PositionX=-92
+PositionY=0
+ExtentX=-8
+ExtentY=-1
+ExtentOrigin=5
+FixedAlignment=1
+TextColor=FFFFFF
+[Layer19]
+Name=BAT label
+Text=BAT
+PositionX=-102
+PositionY=0
+ExtentX=-4
+ExtentY=-1
+ExtentOrigin=3
+FixedAlignment=1
+Size=80
+TextColor=C8C8CC
+VisibilitySource=HasBattery
+[Layer20]
+Name=Battery
+Text=%Battery% %
+PositionX=-106
+PositionY=0
+ExtentX=-5
+ExtentY=-1
+ExtentOrigin=5
+FixedAlignment=1
+TextColor=FF453A,,20,FFD60A,20,35,FFFFFF,35,(Battery,0)
+VisibilitySource=HasBattery
+[Layer21]
+Name=Cursor position placeholder
+Text=" "
+PositionX=0
+PositionY=-1
+ExtentX=0
+ExtentY=0
+ExtentOrigin=0

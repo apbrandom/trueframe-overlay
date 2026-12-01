@@ -71,7 +71,7 @@ One layout, two languages. [`tools/make_overlay.py`](../tools/make_overlay.py) d
 
 **Why Russian words are images.** RTSS draws overlay text with its own raster font, which only contains the ASCII range (0x20-0x7E) and the degree sign. This is independent of the Windows language, the "Language for non-Unicode programs" setting and the UTF-8 option: Cyrillic is drawn as squares in every configuration. Changing that would mean replacing RTSS's global font or patching its files, which would affect every other overlay and is not something a layout should do.
 
-**What is done instead.** For Russian, the generator writes a UTF-8 `*_ru.template` where each Russian word is a placeholder `[[word|size]]` (`size` is the layer's text size in percent). On the player's PC, [`tools/TextSprites.ps1`](../tools/TextSprites.ps1) (called by `install.ps1`):
+**What is done instead.** For Russian, the generator writes a UTF-8 `*_ru.template` where each Russian word is a placeholder `[[word|size]]` (`size` is the layer's text size in percent). On the player's PC, [`files/TextSprites.ps1`](../files/TextSprites.ps1) (called by the installer):
 
 1. renders every distinct word once with Windows GDI, using the overlay's own font (Segoe UI Semibold), pixel height and anti-aliasing, so the words match RTSS's text;
 2. packs the words into a white PNG sprite sheet (alpha = glyph coverage) and writes it next to the `.ovl`;

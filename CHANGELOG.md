@@ -2,6 +2,25 @@
 
 All notable changes to this project are documented here. Versions follow [Semantic Versioning](https://semver.org/).
 
+## [0.3.0-beta] - 2026-11-03
+
+### Added
+- **Setup window**: shows what will be installed (detected resolution, Windows language) with a live preview; **Install** uses these defaults, **Customize** lets you pick the resolution, style and language with the mouse or the arrow keys. In Russian when Windows is in Russian. The console questions remain as a fallback (`-Console`).
+- **Strip style**: one compact line at the top of the screen with FPS (and real FPS with frame generation), 1% Low, a mini frametime graph, GPU, CPU and RAM. It uses only abbreviations and units, so it works for every language. Chosen in the installer (`-Style strip`).
+- **Battery level** in the strip on laptops and handhelds, from LibreHardwareMonitor that comes with RTSS (the installer turns its battery sensors on). Hidden on PCs without a battery.
+
+### Changed
+- Cleaner design: the GPU and CPU sections are titled with the hardware name itself (larger and easier to read than the small grey line before), sections are separated by thin lines, and 1% Low is a small line under the big FPS number. The VRAM and RAM size next to the section titles is larger.
+- The installer writes a short CPU name into the overlay (no vendor words, no built-in graphics, very long names cut with "..."), because RTSS's own CPU name could run past the edge of the panel.
+- Cleaner download: the archive holds only **TrueFrame Install**, **TrueFrame Uninstall**, the README files, the license and a `files` folder. Developer and GitHub service files are left out.
+- `install.cmd` / `uninstall.cmd` are now `TrueFrame Install.cmd` / `TrueFrame Uninstall.cmd`; the installer script, `TextSprites.ps1` and the overlays moved to `files/`.
+- The installer starts RTSS once if it is not running, so a freshly installed RTSS can prepare its settings, and asks RTSS to close normally before changing them.
+- README: install-first layout with a download button; the steps say to start RTSS first.
+
+### Fixed
+- **Counter-Strike 2** (and other games that block RTSS's own frame counter): the big FPS number was empty. It now falls back to PresentMon automatically, and PresentMon follows the foreground game (`PM_ProcessId=1`), so 1% Low, frametime and the graph work there too.
+- Russian overlay: "макс." in the frametime line was shown with a capital letter.
+
 ## [0.2.0-beta] - 2026-11-03
 
 ### Added

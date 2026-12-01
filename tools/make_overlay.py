@@ -1,17 +1,20 @@
 # TrueFrame Overlay - generator of RTSS OverlayEditor layouts (.ovl).
 # https://github.com/apbrandom/trueframe-overlay  (MIT License)
 #
-# Build every preset:   python tools/make_overlay.py --all overlays
-# Build one file:       python tools/make_overlay.py out.ovl --res=1440 [--lang=en|ru] [--debug] [--delay=3000] [--refresh=16]
+# Build every preset:   python tools/make_overlay.py --all files/overlays
+# Build one file:       python tools/make_overlay.py out.ovl --res=1440 [--style=panel|strip] [--lang=en|ru] [--debug] [--delay=3000] [--refresh=16]
+#
+# Two styles share the sensors and the math: "panel" (detailed vertical panel, English or Russian) and "strip"
+# (one compact line at the top of the screen; it only uses abbreviations and units, so one file fits every language).
 #
 # One layout, two languages. Everything (geometry, colors, sensors, math) is defined once below; only the words
 # come from the TEXT table. English is written as a ready .ovl. RTSS can only draw ASCII (+ the degree sign), so
-# every Russian word is written as a [[word|size]] placeholder into a UTF-8 .template; tools/TextSprites.ps1
+# every Russian word is written as a [[word|size]] placeholder into a UTF-8 .template; files/TextSprites.ps1
 # (called by install.ps1 on the player's PC) renders those words into a PNG sprite sheet and produces the final .ovl.
 import os, sys, re
 if len(sys.argv) >= 2 and sys.argv[1] == '--all':
     import subprocess
-    outdir = sys.argv[2] if len(sys.argv) > 2 else 'overlays'
+    outdir = sys.argv[2] if len(sys.argv) > 2 else 'files/overlays'
     os.makedirs(outdir, exist_ok=True)
     def build(name, res, *flags):
         subprocess.run([sys.executable, os.path.abspath(__file__), os.path.join(outdir, name), f'--res={res}', *flags], check=True)
@@ -19,9 +22,11 @@ if len(sys.argv) >= 2 and sys.argv[1] == '--all':
         build(f'TrueFrame_{tag}.ovl', res)
         build(f'TrueFrame_{tag}_debug.ovl', res, '--debug')
         build(f'TrueFrame_{tag}_ru.template', res, '--lang=ru')
+        build(f'TrueFrame_{tag}_strip.ovl', res, '--style=strip')
     sys.exit(0)
 DEBUG='--debug' in sys.argv
 LANG='en'
+STYLE='panel'
 RES=2160
 DELAY=3000    # PM_DisplayDelay, ms: PresentMon reports frames in batches with 0.5-2.5 s lag; showing data 3 s late
               # (RTSS author's value) makes the graph scroll smoothly. Graph and frametime numbers are 3 s behind, FPS is live
@@ -29,9 +34,12 @@ REFRESH=16    # PM_RefreshPeriod, ms: how often the graph/PresentMon sources are
 for _a in list(sys.argv):
     if _a.startswith('--res='): RES=int(_a.split('=')[1])
     if _a.startswith('--lang='): LANG=_a.split('=')[1]
+    if _a.startswith('--style='): STYLE=_a.split('=')[1]
     if _a.startswith('--delay='): DELAY=int(_a.split('=')[1])
     if _a.startswith('--refresh='): REFRESH=int(_a.split('=')[1])
-sys.argv=[a for a in sys.argv if a!='--debug' and not a.startswith(('--res=','--lang=','--delay=','--refresh='))]
+sys.argv=[a for a in sys.argv if a!='--debug' and not a.startswith(('--res=','--lang=','--style=','--delay=','--refresh='))]
+if STYLE not in ('panel','strip'): sys.exit(f'unknown --style={STYLE} (panel | strip)')
+if STYLE=='strip': LANG='en'; DEBUG=False     # the strip has no words to translate and no debug variant
 # effective text height = zoom * |font|: ~1.3% of the screen height on every preset (v11 was ~1.48%)
 ZOOM,FONT={2160:(1,-28),1440:(1,-19),1080:(1,-14)}[RES]
 SEP_PX=4 if RES==2160 else 2   # separator thickness in pixels (zoom no longer doubles it on 4K)
@@ -39,14 +47,15 @@ W=26; L=1; VX=13; VW=W-VX-1
 C_LBL="C8C8CC"; C_VAL="FFFFFF"; C_OR="FF8A1E"
 # text size tiers (percent of the base font): headers 110, body = default 100, small/secondary 80
 S_HDR=110; S_SMALL=80
+SEP_SIZE=10   # separator layers hold a single space; a tiny text size keeps their background a thin line instead of a full text row
 C_GPU="5CD65C"; C_CPU="4DA6FF"; C_RAM="B67CF5"; C_SEP="3A3A40"
 
 # ---- words (the only language-dependent part). Units (MHz, W, GB, ms, FPS) stay Latin in every language ----
 TEXT={
- 'en':dict(title='PERFORMANCE', gpu='GPU', cpu='CPU', ram='RAM', frametime='Frametime',
+ 'en':dict(title='PERFORMANCE', ram='RAM', frametime='Frametime',
            usage='Usage', temp='Temp', clock='Clock', power='Power', vram='VRAM', maxcore='Max core',
            used='Used', load='Load', ft='avg %FrametimeAvg%  max %FrametimeMax% ms'),
- 'ru':dict(title='МОНИТОРИНГ', gpu='Видеокарта', cpu='Процессор', ram='ОЗУ', frametime='Время кадра',
+ 'ru':dict(title='МОНИТОРИНГ', ram='ОЗУ', frametime='Время кадра',
            usage='Загрузка', temp='Температура', clock='Частота', power='Потребление', vram='Видеопамять', maxcore='Макс. ядро',
            used='Занято', load='Загрузка', ft='ср. %FrametimeAvg%  макс. %FrametimeMax% ms'),
 }
@@ -101,6 +110,10 @@ sources=[
  src("IsPresentMonDataAvailable","","PresentMon",formula="validate(x)",ID="msBetweenPresents"),
  src("FrameratePresented1Dot0PLow","FPS","HAL",fmt="%.0f",formula="1000/percentile(msBetweenPresents,99)",ID="Stub"),
  src("FrameratePresented","FPS","PresentMon",fmt="%.0f",ID="FrameratePresented"),
+ # Some games (CS2, BF2042, Destiny 2 ...) do not allow RTSS's own hook-based frame counter, so <FR> stays empty there.
+ # "Framerate" is RTSS's internal source behind <FR>: when it has no data, the big number falls back to PresentMon
+ # (which then follows the foreground game, see PM_ProcessId=1 below). The fallback number is 3 s behind, like the graph.
+ src("HookFPS","","HAL",formula="if(validate(Framerate),Framerate>0,0)",ID="Stub"),
  # PresentMon buffer holds per-frame samples: avg of last 60 frames (~1 s) and worst frame of last 300 (~5 s)
  src("FrametimeAvg","ms","HAL",fmt="%.1f",formula="swavg(msBetweenDisplayChange,60)",ID="Stub"),
  src("FrametimeMax","ms","HAL",fmt="%.0f",formula="swmax(msBetweenDisplayChange,300)",ID="Stub"),
@@ -116,6 +129,16 @@ if DEBUG:
      src("DbgLag","ms","HAL",fmt="%.0f",formula="swmax(msReportingLag,300)",ID="Stub"),
      src("DbgDrop","","HAL",fmt="%.0f",formula="100*swavg(PMDropped,120)",ID="Stub"),
     ]
+
+if STYLE=='strip':
+    sources += [
+     # battery charge (laptops and handhelds) from LibreHardwareMonitor, which ships with RTSS; the installer enables its
+     # battery sensors. The middle of the sensor ID differs per battery, RTSS accepts * wildcards in LHM IDs
+     src("Battery","%","LHM",fmt="%.0f",ID="/battery/*/level/0,/battery/level/0"),
+     src("HasBattery","","HAL",formula="validate(Battery)",ID="Stub"),
+    ]
+
+FPS_TXT="<IF HookFPS><FR><ELSE>%FrameratePresented%<IF>"   # RTSS's live counter, PresentMon where the game blocks it
 
 layers=[]
 def lay(name,text,x,y,w,h,origin=0,color=None,bg=None,size=None,fixed=True,vis=None):
@@ -133,58 +156,108 @@ def row(y,key,val,vcolor=C_VAL):
     name=TEXT['en'][key]      # layer names are always English, so both languages share the same layer structure
     lay(name,T[key],-L,-y,-(VX-L),-1,3,C_LBL)
     lay(name+" value",val,-VX,-y,-VW,-1,5,vcolor)
-def header(y,key,color):
-    lay(f"sep{y}","",-L,-y,-(W-2*L),SEP_PX,0,bg="FF"+C_SEP)
-    lay(f"hdr{y}",T[key],-L,-y,-(W-2*L),-1,3,color,size=S_HDR)
-
-# Graph: RTSS graph flags (hex in tag): 1=filled, 8=bar, 10=own bgnd, 20=vertical, 40=mirrored, 80=autoscale
-G_TOP=19; G_H=4          # graph area: rows 19..22 (row 18 = FRAMETIME header)
-G_MAX=50                 # fixed 0..50 ms scale (20 fps floor)
-G_FLAGS_LINE="0"         # plain line, newest sample on the right (flag 40 "mirrored" only flips scroll direction)
+def header(y,text,color,right=None,rvis=None,rsize=None):
+    # thin line above the section, section title in the section color, optional small info on the right
+    lay(f"sep{y}","",-L,-y,-(W-2*L),SEP_PX,0,bg="FF"+C_SEP,size=SEP_SIZE)
+    lay(f"hdr{y}",text,-L,-y,-(W-2*L),-1,3,color,size=S_HDR)
+    if right: lay(f"hdr{y} info",right,-L,-y,-(W-2*L),-1,5,C_LBL,size=rsize,vis=rvis)
 
 DEG='\u00b0C'            # degree sign = byte 0xB0, the only non-ASCII character RTSS can draw as text
-H=28+(3 if DEBUG else 0)
-lay("Background","",0,0,-W,-H,0,bg="FF1A1A1E")
-lay("Title small",T['title'],-L,0,-11,-1,3,C_VAL)
-lay("DateTime","%Date%   %Time24%",-12,0,-13,-1,5,C_LBL,size=S_SMALL)
-header(1,'gpu',C_GPU)
-lay("GPU name","%GPU%   %VRAM%",-L,-2,-(W-2*L),-1,3,C_LBL,size=S_SMALL)   # RTSS macros %GPU% / %CPU% / %RAM% are filled per PC; own row, they can be long
-row(3,'usage',"%GPU1 usage% %",C_GPU)
-row(4,'temp',f"%GPU1 temperature% {DEG}",thr("GPU1 temperature",75,85))
-row(5,'clock',"%GPU1 clock% MHz")
-row(6,'power',"%GPU1 power% W")
-row(7,'vram',"%GPU1 memory usage% / %GPU1 total memory% GB")
-header(8,'cpu',C_CPU)
-lay("CPU name","%CPU%",-L,-9,-(W-2*L),-1,3,C_LBL,size=S_SMALL)
-row(10,'usage',"%CPU usage% %",thr("CPU usage",85,95))
-row(11,'maxcore',"%CPU usage max% %",thr("CPU usage max",90,98))
-row(12,'temp',f"%CPU temperature% {DEG}",thr("CPU temperature",85,95))
-row(13,'clock',"%CPU clock% MHz")
-row(14,'power',"%CPU power% W")
-header(15,'ram',C_RAM)
-lay("RAM size","%RAM%",-L,-15,-(W-2*L),-1,5,C_LBL,size=S_SMALL)
-row(16,'used',"%RAM usage% / %Total RAM% GB")
-row(17,'load',"%RAM usage percent% %",thr("RAM usage percent",85,95))
-header(18,'frametime',C_OR)
-lay("FT values",T['ft'],-L,-18,-(W-2*L),-1,5,C_VAL,size=S_SMALL,vis="IsPresentMonDataAvailable")
-lay("Graph bg","",-L,-G_TOP,-(W-2*L),-G_H,0,bg="FF0E0E12")
-# one graph for every case: time between frames that actually reached the screen (correct with and without frame generation)
-lay("Graph line",f"<G=msBetweenDisplayChange,0,0,1,0,{G_MAX},{G_FLAGS_LINE}>",-L,-G_TOP,-(W-2*L),-G_H,0,"FF"+C_OR)
-Y=G_TOP+G_H
-lay("FPS label","FPS",-L,-Y,-10,-2,3,C_VAL,size=160)
-lay("FPS fg","<FR> (%RealFPS%)",-11,-Y,-(W-11-L),-2,5,C_OR,size=150,vis="FGActive")
-lay("FPS","<FR>",-11,-Y,-(W-11-L),-2,5,C_OR,size=150,vis="NotFG")
-lay("Lows label","1% Low",-L,-(Y+2),-(VX-L),-1,3,C_LBL,vis="IsPresentMonDataAvailable")
-lay("Lows value","%FrameratePresented1Dot0PLow% FPS",-VX,-(Y+2),-VW,-1,5,C_VAL,vis="IsPresentMonDataAvailable")
-lay("API","<API>   <RES>",-L,-(Y+3),-(W-2*L),-1,3,C_LBL,size=S_SMALL)
-if DEBUG:
-    lay("dbg1","DBG mult %FGMult%  p40 %PMp40%  p90 %PMp90%",-L,-(Y+4),-(W-2*L),-1,3,C_LBL,size=70)
-    lay("dbg2","pres %FrameratePresented%  disp %FramerateDisplayed%",-L,-(Y+5),-(W-2*L),-1,3,C_LBL,size=70)
-    lay("dbg3","cf %DbgCF%  drop %DbgDrop% pct  lag %msReportingLag%/%DbgLag% ms",-L,-(Y+6),-(W-2*L),-1,3,C_LBL,size=70)
-lay("Cursor position placeholder",'" \b"',0,-H,0,0,0,fixed=False)
+if STYLE=='panel':
+    # Graph: RTSS graph flags (hex in tag): 1=filled, 8=bar, 10=own bgnd, 20=vertical, 40=mirrored, 80=autoscale
+    G_TOP=17; G_H=4          # graph area: rows 17..20 (row 16 = FRAMETIME header)
+    G_MAX=50                 # fixed 0..50 ms scale (20 fps floor)
+    G_FLAGS_LINE="0"         # plain line, newest sample on the right (flag 40 "mirrored" only flips scroll direction)
+
+    H=26+(3 if DEBUG else 0)
+    lay("Background","",0,0,-W,-H,0,bg="FF1A1A1E")
+    lay("Title small",T['title'],-L,0,-11,-1,3,C_VAL)
+    lay("DateTime","%Date%   %Time24%",-12,0,-13,-1,5,C_LBL,size=S_SMALL)
+    # sections are titled with the hardware name itself (RTSS macros %GPU% / %CPU% are filled per PC), like most game overlays.
+    # The installer replaces %CPU% with a shortened name from Windows, because RTSS's own CPU name can be too long for the panel.
+    header(1,"%GPU%",C_GPU,right="%VRAM%")
+    row(2,'usage',"%GPU1 usage% %",C_GPU)
+    row(3,'temp',f"%GPU1 temperature% {DEG}",thr("GPU1 temperature",75,85))
+    row(4,'clock',"%GPU1 clock% MHz")
+    row(5,'power',"%GPU1 power% W")
+    row(6,'vram',"%GPU1 memory usage% / %GPU1 total memory% GB")
+    header(7,"%CPU%",C_CPU)
+    row(8,'usage',"%CPU usage% %",thr("CPU usage",85,95))
+    row(9,'maxcore',"%CPU usage max% %",thr("CPU usage max",90,98))
+    row(10,'temp',f"%CPU temperature% {DEG}",thr("CPU temperature",85,95))
+    row(11,'clock',"%CPU clock% MHz")
+    row(12,'power',"%CPU power% W")
+    header(13,T['ram'],C_RAM,right="%RAM%")
+    row(14,'used',"%RAM usage% / %Total RAM% GB")
+    row(15,'load',"%RAM usage percent% %",thr("RAM usage percent",85,95))
+    header(16,T['frametime'],C_OR,right=T['ft'],rvis="IsPresentMonDataAvailable",rsize=S_SMALL)
+    lay("Graph bg","",-L,-G_TOP,-(W-2*L),-G_H,0,bg="FF0E0E12")
+    # one graph for every case: time between frames that actually reached the screen (correct with and without frame generation)
+    lay("Graph line",f"<G=msBetweenDisplayChange,0,0,1,0,{G_MAX},{G_FLAGS_LINE}>",-L,-G_TOP,-(W-2*L),-G_H,0,"FF"+C_OR)
+    Y=G_TOP+G_H
+    lay("FPS label","FPS",-L,-Y,-10,-2,3,C_VAL,size=160)
+    lay("FPS fg",FPS_TXT+" (%RealFPS%)",-11,-Y,-(W-11-L),-2,5,C_OR,size=150,vis="FGActive")
+    lay("FPS",FPS_TXT,-11,-Y,-(W-11-L),-2,5,C_OR,size=150,vis="NotFG")
+    # secondary numbers under the big FPS: small, like the rest of the footer
+    lay("Lows","1% Low: %FrameratePresented1Dot0PLow% FPS",-L,-(Y+2),-(W-2*L),-1,3,C_VAL,size=S_SMALL,vis="IsPresentMonDataAvailable")
+    lay("API","<API>   <RES>",-L,-(Y+3),-(W-2*L),-1,3,C_LBL,size=S_SMALL)
+    if DEBUG:
+        lay("dbg1","DBG mult %FGMult%  p40 %PMp40%  p90 %PMp90%",-L,-(Y+4),-(W-2*L),-1,3,C_LBL,size=70)
+        lay("dbg2","pres %FrameratePresented%  disp %FramerateDisplayed%",-L,-(Y+5),-(W-2*L),-1,3,C_LBL,size=70)
+        lay("dbg3","cf %DbgCF%  drop %DbgDrop% pct  lag %msReportingLag%/%DbgLag% ms",-L,-(Y+6),-(W-2*L),-1,3,C_LBL,size=70)
+    lay("Cursor position placeholder",'" \b"',0,-H,0,0,0,fixed=False)
+
+else:
+    # ---- STRIP: one line, fixed slots so the numbers never push each other around ----
+    # labels: small, in the section color; values: right-aligned inside their slot (1 cell ~ 1 character)
+    PM="IsPresentMonDataAvailable"
+    x=1
+    def put(name,text,w,origin,color,size=None,vis=None,advance=True):
+        global x
+        lay(name,text,-x,0,-w,-1,origin,color,size=size,vis=vis)
+        if advance: x+=w
+    def label(text,color,w,vis=None): put(text+" label",text,w,3,color,size=S_SMALL,vis=vis)
+    def value(name,text,w,color=C_VAL,vis=None,advance=True): put(name,text,w,5,color,vis=vis,advance=advance)
+    def gap(n=2):
+        global x
+        x+=n
+    label("FPS",C_OR,4)
+    value("FPS fg",FPS_TXT+" (%RealFPS%)",9,C_OR,vis="FGActive",advance=False)
+    value("FPS",FPS_TXT,9,C_OR,vis="NotFG")
+    gap()
+    label("1% LOW",C_LBL,6,vis=PM)
+    value("Lows","%FrameratePresented1Dot0PLow%",4,vis=PM)
+    gap()
+    lay("Graph bg","",-x,0,-8,-1,0,bg="FF0E0E12")
+    lay("Graph line",f"<G=msBetweenDisplayChange,0,0,1,0,50,0>",-x,0,-8,-1,0,"FF"+C_OR)
+    x+=9
+    value("Frametime","%FrametimeAvg% ms",7,vis=PM)
+    gap()
+    label("GPU",C_GPU,4)
+    value("GPU usage","%GPU1 usage% %",5,C_GPU)
+    value("GPU temp",f"%GPU1 temperature% {DEG}",6,thr("GPU1 temperature",75,85))
+    value("GPU power","%GPU1 power% W",8)
+    gap()
+    label("CPU",C_CPU,4)
+    value("CPU usage","%CPU usage% %",5,thr("CPU usage",85,95))
+    value("CPU temp",f"%CPU temperature% {DEG}",6,thr("CPU temperature",85,95))
+    gap()
+    label("RAM",C_RAM,4)
+    value("RAM used","%RAM usage% GB",8)
+    x_end=x+1
+    gap()
+    x_bat=x-1
+    label("BAT",C_LBL,4,vis="HasBattery")
+    value("Battery","%Battery% %",5,f"FF453A,,20,FFD60A,20,35,{C_VAL},35,(Battery,0)",vis="HasBattery")
+    H=1
+    # backgrounds go under everything: the battery part only shows on PCs that have a battery
+    lay("Background","",0,0,-x_end,-H,0,bg="E61A1A1E")
+    lay("Background battery","",-x_end,0,-(x+1-x_end),-H,0,bg="E61A1A1E",vis="HasBattery")
+    layers.insert(0,layers.pop()); layers.insert(0,layers.pop())
+    lay("Cursor position placeholder",'" \b"',0,-H,0,0,0,fixed=False)
 
 out=["[Master]","Implementation=2","FontFace=Segoe UI Semibold",f"FontHeight={FONT}","FontWeight=400",f"ZoomRatio={ZOOM}",
-"[Settings]","Name=TrueFrame Overlay",f"EnvVars=PM_RefreshPeriod={REFRESH};PM_DisplayDelay={DELAY}","RefreshPeriod=1000","LockUserSettings=1","EmbeddedImage=","PingAddr=",
+"[Settings]","Name=TrueFrame Overlay",f"EnvVars=PM_RefreshPeriod={REFRESH};PM_DisplayDelay={DELAY};PM_ProcessId=1","RefreshPeriod=1000","LockUserSettings=1","EmbeddedImage=","PingAddr=",
 "[General]",f"Sources={len(sources)}","Tables=0",f"Layers={len(layers)}"]
 keys=["Name","Units","Format","Formula","Provider","ID","SensorInst","ReadingType","ReadingName","SrcId","Gpu","SrcName"]
 for i,s in enumerate(sources):

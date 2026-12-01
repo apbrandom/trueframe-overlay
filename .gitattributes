@@ -7,3 +7,11 @@
 *.py  text eol=lf
 *.yml text eol=lf
 *.png binary
+
+# keep the download clean: only the launchers, README, LICENSE and files/ go into release archives
+.github        export-ignore
+.gitattributes export-ignore
+.gitignore     export-ignore
+CHANGELOG.md   export-ignore
+docs           export-ignore
+tools          export-ignore

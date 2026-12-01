@@ -6,7 +6,7 @@ body:
     attributes:
       value: |
         Thanks for reporting! A screenshot with the **debug** layout helps a lot:
-        load `overlays/TrueFrame_<your resolution>_debug.ovl` in RTSS (OverlayEditor -> Layouts -> Load), play for ~30 s and take a screenshot.
+        load `files/overlays/TrueFrame_<your resolution>_debug.ovl` from the TrueFrame folder in RTSS (OverlayEditor -> Layouts -> Load), play for ~30 s and take a screenshot.
   - type: textarea
     id: what
     attributes:

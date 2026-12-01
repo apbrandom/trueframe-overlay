@@ -6,15 +6,15 @@ FontWeight=400
 ZoomRatio=1
 [Settings]
 Name=TrueFrame Overlay
-EnvVars=PM_RefreshPeriod=16;PM_DisplayDelay=3000
+EnvVars=PM_RefreshPeriod=16;PM_DisplayDelay=3000;PM_ProcessId=1
 RefreshPeriod=1000
 LockUserSettings=1
 EmbeddedImage=
 PingAddr=
 [General]
-Sources=45
+Sources=39
 Tables=0
-Layers=51
+Layers=46
 [Source0]
 Name=CPU usage
 Units=%
@@ -276,66 +276,24 @@ Formula=
 Provider=PresentMon
 ID=FrameratePresented
 [Source36]
+Name=HookFPS
+Units=
+Format=
+Formula=if(validate(Framerate),Framerate>0,0)
+Provider=HAL
+ID=Stub
+[Source37]
 Name=FrametimeAvg
 Units=ms
 Format=%.1f
 Formula=swavg(msBetweenDisplayChange,60)
 Provider=HAL
 ID=Stub
-[Source37]
+[Source38]
 Name=FrametimeMax
 Units=ms
 Format=%.0f
 Formula=swmax(msBetweenDisplayChange,300)
-Provider=HAL
-ID=Stub
-[Source38]
-Name=FramerateDisplayed
-Units=FPS
-Format=%.0f
-Formula=
-Provider=PresentMon
-ID=FramerateDisplayed
-[Source39]
-Name=CPUFrametime
-Units=ms
-Format=
-Formula=
-Provider=PresentMon
-ID=CPUFrametime
-[Source40]
-Name=DbgCF
-Units=ms
-Format=%.1f
-Formula=swavg(CPUFrametime,120)
-Provider=HAL
-ID=Stub
-[Source41]
-Name=PMDropped
-Units=
-Format=
-Formula=
-Provider=PresentMon
-ID=Dropped
-[Source42]
-Name=msReportingLag
-Units=ms
-Format=%.0f
-Formula=
-Provider=PresentMon
-ID=msReportingLag
-[Source43]
-Name=DbgLag
-Units=ms
-Format=%.0f
-Formula=swmax(msReportingLag,300)
-Provider=HAL
-ID=Stub
-[Source44]
-Name=DbgDrop
-Units=
-Format=%.0f
-Formula=100*swavg(PMDropped,120)
 Provider=HAL
 ID=Stub
 [Layer0]
@@ -344,7 +302,7 @@ Text=
 PositionX=0
 PositionY=0
 ExtentX=-26
-ExtentY=-31
+ExtentY=-26
 ExtentOrigin=0
 FixedAlignment=1
 BgndColor=FF1A1A1E
@@ -378,10 +336,11 @@ ExtentX=-24
 ExtentY=2
 ExtentOrigin=0
 FixedAlignment=1
+Size=10
 BgndColor=FF3A3A40
 [Layer4]
 Name=hdr1
-Text=GPU
+Text=%GPU%
 PositionX=-1
 PositionY=-1
 ExtentX=-24
@@ -391,21 +350,20 @@ FixedAlignment=1
 Size=110
 TextColor=5CD65C
 [Layer5]
-Name=GPU name
-Text=%GPU%   %VRAM%
+Name=hdr1 info
+Text=%VRAM%
 PositionX=-1
-PositionY=-2
+PositionY=-1
 ExtentX=-24
 ExtentY=-1
-ExtentOrigin=3
+ExtentOrigin=5
 FixedAlignment=1
-Size=80
 TextColor=C8C8CC
 [Layer6]
 Name=Usage
 Text=Usage
 PositionX=-1
-PositionY=-3
+PositionY=-2
 ExtentX=-12
 ExtentY=-1
 ExtentOrigin=3
@@ -415,7 +373,7 @@ TextColor=C8C8CC
 Name=Usage value
 Text=%GPU1 usage% %
 PositionX=-13
-PositionY=-3
+PositionY=-2
 ExtentX=-12
 ExtentY=-1
 ExtentOrigin=5
@@ -425,7 +383,7 @@ TextColor=5CD65C
 Name=Temp
 Text=Temp
 PositionX=-1
-PositionY=-4
+PositionY=-3
 ExtentX=-12
 ExtentY=-1
 ExtentOrigin=3
@@ -435,7 +393,7 @@ TextColor=C8C8CC
 Name=Temp value
 Text=%GPU1 temperature% °C
 PositionX=-13
-PositionY=-4
+PositionY=-3
 ExtentX=-12
 ExtentY=-1
 ExtentOrigin=5
@@ -445,7 +403,7 @@ TextColor=FFFFFF,,75,FFD60A,75,85,FF453A,85,(GPU1 temperature,0)
 Name=Clock
 Text=Clock
 PositionX=-1
-PositionY=-5
+PositionY=-4
 ExtentX=-12
 ExtentY=-1
 ExtentOrigin=3
@@ -455,7 +413,7 @@ TextColor=C8C8CC
 Name=Clock value
 Text=%GPU1 clock% MHz
 PositionX=-13
-PositionY=-5
+PositionY=-4
 ExtentX=-12
 ExtentY=-1
 ExtentOrigin=5
@@ -465,7 +423,7 @@ TextColor=FFFFFF
 Name=Power
 Text=Power
 PositionX=-1
-PositionY=-6
+PositionY=-5
 ExtentX=-12
 ExtentY=-1
 ExtentOrigin=3
@@ -475,7 +433,7 @@ TextColor=C8C8CC
 Name=Power value
 Text=%GPU1 power% W
 PositionX=-13
-PositionY=-6
+PositionY=-5
 ExtentX=-12
 ExtentY=-1
 ExtentOrigin=5
@@ -485,7 +443,7 @@ TextColor=FFFFFF
 Name=VRAM
 Text=VRAM
 PositionX=-1
-PositionY=-7
+PositionY=-6
 ExtentX=-12
 ExtentY=-1
 ExtentOrigin=3
@@ -495,27 +453,28 @@ TextColor=C8C8CC
 Name=VRAM value
 Text=%GPU1 memory usage% / %GPU1 total memory% GB
 PositionX=-13
-PositionY=-7
+PositionY=-6
 ExtentX=-12
 ExtentY=-1
 ExtentOrigin=5
 FixedAlignment=1
 TextColor=FFFFFF
 [Layer16]
-Name=sep8
+Name=sep7
 Text=
 PositionX=-1
-PositionY=-8
+PositionY=-7
 ExtentX=-24
 ExtentY=2
 ExtentOrigin=0
 FixedAlignment=1
+Size=10
 BgndColor=FF3A3A40
 [Layer17]
-Name=hdr8
-Text=CPU
+Name=hdr7
+Text=%CPU%
 PositionX=-1
-PositionY=-8
+PositionY=-7
 ExtentX=-24
 ExtentY=-1
 ExtentOrigin=3
@@ -523,257 +482,247 @@ FixedAlignment=1
 Size=110
 TextColor=4DA6FF
 [Layer18]
-Name=CPU name
-Text=%CPU%
-PositionX=-1
-PositionY=-9
-ExtentX=-24
-ExtentY=-1
-ExtentOrigin=3
-FixedAlignment=1
-Size=80
-TextColor=C8C8CC
-[Layer19]
 Name=Usage
 Text=Usage
 PositionX=-1
-PositionY=-10
+PositionY=-8
 ExtentX=-12
 ExtentY=-1
 ExtentOrigin=3
 FixedAlignment=1
 TextColor=C8C8CC
-[Layer20]
+[Layer19]
 Name=Usage value
 Text=%CPU usage% %
 PositionX=-13
-PositionY=-10
+PositionY=-8
 ExtentX=-12
 ExtentY=-1
 ExtentOrigin=5
 FixedAlignment=1
 TextColor=FFFFFF,,85,FFD60A,85,95,FF453A,95,(CPU usage,0)
-[Layer21]
+[Layer20]
 Name=Max core
 Text=Max core
 PositionX=-1
-PositionY=-11
+PositionY=-9
 ExtentX=-12
 ExtentY=-1
 ExtentOrigin=3
 FixedAlignment=1
 TextColor=C8C8CC
-[Layer22]
+[Layer21]
 Name=Max core value
 Text=%CPU usage max% %
 PositionX=-13
-PositionY=-11
+PositionY=-9
 ExtentX=-12
 ExtentY=-1
 ExtentOrigin=5
 FixedAlignment=1
 TextColor=FFFFFF,,90,FFD60A,90,98,FF453A,98,(CPU usage max,0)
-[Layer23]
+[Layer22]
 Name=Temp
 Text=Temp
 PositionX=-1
-PositionY=-12
+PositionY=-10
 ExtentX=-12
 ExtentY=-1
 ExtentOrigin=3
 FixedAlignment=1
 TextColor=C8C8CC
-[Layer24]
+[Layer23]
 Name=Temp value
 Text=%CPU temperature% °C
 PositionX=-13
-PositionY=-12
+PositionY=-10
 ExtentX=-12
 ExtentY=-1
 ExtentOrigin=5
 FixedAlignment=1
 TextColor=FFFFFF,,85,FFD60A,85,95,FF453A,95,(CPU temperature,0)
-[Layer25]
+[Layer24]
 Name=Clock
 Text=Clock
 PositionX=-1
-PositionY=-13
+PositionY=-11
 ExtentX=-12
 ExtentY=-1
 ExtentOrigin=3
 FixedAlignment=1
 TextColor=C8C8CC
-[Layer26]
+[Layer25]
 Name=Clock value
 Text=%CPU clock% MHz
 PositionX=-13
-PositionY=-13
+PositionY=-11
 ExtentX=-12
 ExtentY=-1
 ExtentOrigin=5
 FixedAlignment=1
 TextColor=FFFFFF
-[Layer27]
+[Layer26]
 Name=Power
 Text=Power
 PositionX=-1
-PositionY=-14
+PositionY=-12
 ExtentX=-12
 ExtentY=-1
 ExtentOrigin=3
 FixedAlignment=1
 TextColor=C8C8CC
-[Layer28]
+[Layer27]
 Name=Power value
 Text=%CPU power% W
 PositionX=-13
-PositionY=-14
+PositionY=-12
 ExtentX=-12
 ExtentY=-1
 ExtentOrigin=5
 FixedAlignment=1
 TextColor=FFFFFF
-[Layer29]
-Name=sep15
+[Layer28]
+Name=sep13
 Text=
 PositionX=-1
-PositionY=-15
+PositionY=-13
 ExtentX=-24
 ExtentY=2
 ExtentOrigin=0
 FixedAlignment=1
+Size=10
 BgndColor=FF3A3A40
-[Layer30]
-Name=hdr15
+[Layer29]
+Name=hdr13
 Text=RAM
 PositionX=-1
-PositionY=-15
+PositionY=-13
 ExtentX=-24
 ExtentY=-1
 ExtentOrigin=3
 FixedAlignment=1
 Size=110
 TextColor=B67CF5
-[Layer31]
-Name=RAM size
+[Layer30]
+Name=hdr13 info
 Text=%RAM%
 PositionX=-1
-PositionY=-15
+PositionY=-13
 ExtentX=-24
 ExtentY=-1
 ExtentOrigin=5
 FixedAlignment=1
-Size=80
 TextColor=C8C8CC
-[Layer32]
+[Layer31]
 Name=Used
 Text=Used
 PositionX=-1
-PositionY=-16
+PositionY=-14
 ExtentX=-12
 ExtentY=-1
 ExtentOrigin=3
 FixedAlignment=1
 TextColor=C8C8CC
-[Layer33]
+[Layer32]
 Name=Used value
 Text=%RAM usage% / %Total RAM% GB
 PositionX=-13
-PositionY=-16
+PositionY=-14
 ExtentX=-12
 ExtentY=-1
 ExtentOrigin=5
 FixedAlignment=1
 TextColor=FFFFFF
-[Layer34]
+[Layer33]
 Name=Load
 Text=Load
 PositionX=-1
-PositionY=-17
+PositionY=-15
 ExtentX=-12
 ExtentY=-1
 ExtentOrigin=3
 FixedAlignment=1
 TextColor=C8C8CC
-[Layer35]
+[Layer34]
 Name=Load value
 Text=%RAM usage percent% %
 PositionX=-13
-PositionY=-17
+PositionY=-15
 ExtentX=-12
 ExtentY=-1
 ExtentOrigin=5
 FixedAlignment=1
 TextColor=FFFFFF,,85,FFD60A,85,95,FF453A,95,(RAM usage percent,0)
-[Layer36]
-Name=sep18
+[Layer35]
+Name=sep16
 Text=
 PositionX=-1
-PositionY=-18
+PositionY=-16
 ExtentX=-24
 ExtentY=2
 ExtentOrigin=0
 FixedAlignment=1
+Size=10
 BgndColor=FF3A3A40
-[Layer37]
-Name=hdr18
+[Layer36]
+Name=hdr16
 Text=Frametime
 PositionX=-1
-PositionY=-18
+PositionY=-16
 ExtentX=-24
 ExtentY=-1
 ExtentOrigin=3
 FixedAlignment=1
 Size=110
 TextColor=FF8A1E
-[Layer38]
-Name=FT values
+[Layer37]
+Name=hdr16 info
 Text=avg %FrametimeAvg%  max %FrametimeMax% ms
 PositionX=-1
-PositionY=-18
+PositionY=-16
 ExtentX=-24
 ExtentY=-1
 ExtentOrigin=5
 FixedAlignment=1
 Size=80
-TextColor=FFFFFF
+TextColor=C8C8CC
 VisibilitySource=IsPresentMonDataAvailable
-[Layer39]
+[Layer38]
 Name=Graph bg
 Text=
 PositionX=-1
-PositionY=-19
+PositionY=-17
 ExtentX=-24
 ExtentY=-4
 ExtentOrigin=0
 FixedAlignment=1
 BgndColor=FF0E0E12
-[Layer40]
+[Layer39]
 Name=Graph line
 Text=<G=msBetweenDisplayChange,0,0,1,0,50,0>
 PositionX=-1
-PositionY=-19
+PositionY=-17
 ExtentX=-24
 ExtentY=-4
 ExtentOrigin=0
 FixedAlignment=1
 TextColor=FFFF8A1E
-[Layer41]
+[Layer40]
 Name=FPS label
 Text=FPS
 PositionX=-1
-PositionY=-23
+PositionY=-21
 ExtentX=-10
 ExtentY=-2
 ExtentOrigin=3
 FixedAlignment=1
 Size=160
 TextColor=FFFFFF
-[Layer42]
+[Layer41]
 Name=FPS fg
-Text=<FR> (%RealFPS%)
+Text=<IF HookFPS><FR><ELSE>%FrameratePresented%<IF> (%RealFPS%)
 PositionX=-11
-PositionY=-23
+PositionY=-21
 ExtentX=-14
 ExtentY=-2
 ExtentOrigin=5
@@ -781,11 +730,11 @@ FixedAlignment=1
 Size=150
 TextColor=FF8A1E
 VisibilitySource=FGActive
-[Layer43]
+[Layer42]
 Name=FPS
-Text=<FR>
+Text=<IF HookFPS><FR><ELSE>%FrameratePresented%<IF>
 PositionX=-11
-PositionY=-23
+PositionY=-21
 ExtentX=-14
 ExtentY=-2
 ExtentOrigin=5
@@ -793,77 +742,34 @@ FixedAlignment=1
 Size=150
 TextColor=FF8A1E
 VisibilitySource=NotFG
-[Layer44]
-Name=Lows label
-Text=1% Low
+[Layer43]
+Name=Lows
+Text=1% Low: %FrameratePresented1Dot0PLow% FPS
 PositionX=-1
-PositionY=-25
-ExtentX=-12
+PositionY=-23
+ExtentX=-24
 ExtentY=-1
 ExtentOrigin=3
 FixedAlignment=1
-TextColor=C8C8CC
-VisibilitySource=IsPresentMonDataAvailable
-[Layer45]
-Name=Lows value
-Text=%FrameratePresented1Dot0PLow% FPS
-PositionX=-13
-PositionY=-25
-ExtentX=-12
-ExtentY=-1
-ExtentOrigin=5
-FixedAlignment=1
+Size=80
 TextColor=FFFFFF
 VisibilitySource=IsPresentMonDataAvailable
-[Layer46]
+[Layer44]
 Name=API
 Text=<API>   <RES>
 PositionX=-1
-PositionY=-26
+PositionY=-24
 ExtentX=-24
 ExtentY=-1
 ExtentOrigin=3
 FixedAlignment=1
 Size=80
 TextColor=C8C8CC
-[Layer47]
-Name=dbg1
-Text=DBG mult %FGMult%  p40 %PMp40%  p90 %PMp90%
-PositionX=-1
-PositionY=-27
-ExtentX=-24
-ExtentY=-1
-ExtentOrigin=3
-FixedAlignment=1
-Size=70
-TextColor=C8C8CC
-[Layer48]
-Name=dbg2
-Text=pres %FrameratePresented%  disp %FramerateDisplayed%
-PositionX=-1
-PositionY=-28
-ExtentX=-24
-ExtentY=-1
-ExtentOrigin=3
-FixedAlignment=1
-Size=70
-TextColor=C8C8CC
-[Layer49]
-Name=dbg3
-Text=cf %DbgCF%  drop %DbgDrop% pct  lag %msReportingLag%/%DbgLag% ms
-PositionX=-1
-PositionY=-29
-ExtentX=-24
-ExtentY=-1
-ExtentOrigin=3
-FixedAlignment=1
-Size=70
-TextColor=C8C8CC
-[Layer50]
+[Layer45]
 Name=Cursor position placeholder
 Text=" "
 PositionX=0
-PositionY=-31
+PositionY=-26
 ExtentX=0
 ExtentY=0
 ExtentOrigin=0

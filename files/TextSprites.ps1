@@ -14,7 +14,7 @@
   The word is drawn once at 100% and scaled by size, exactly as RTSS scales its own text tier.
 
 .EXAMPLE
-  .\TextSprites.ps1 -Template ..\overlays\TrueFrame_4k_ru.template -OutOvl C:\temp\TrueFrame_4k_ru.ovl
+  .\files\TextSprites.ps1 -Template .\files\overlays\TrueFrame_4k_ru.template -OutOvl C:\temp\TrueFrame_4k_ru.ovl
 #>
 param([Parameter(Mandatory)][string]$Template, [Parameter(Mandatory)][string]$OutOvl)
 $ErrorActionPreference = 'Stop'
@@ -106,7 +106,8 @@ $fake = [bool]$env:TF_FAKE_GDI
 
 # one sprite per distinct word, drawn at 100%
 $rx = [regex]'\[\[([^|\]]+)\|(\d+)\]\]'
-$sprites = [ordered]@{}
+# case-sensitive keys: a capitalised and a lower-case word are different sprites (a PowerShell [ordered]@{} would merge them)
+$sprites = New-Object System.Collections.Specialized.OrderedDictionary -ArgumentList ([StringComparer]::Ordinal)
 foreach ($m in $rx.Matches($text)) {
     $word = $m.Groups[1].Value
     if ($sprites.Contains($word)) { continue }
