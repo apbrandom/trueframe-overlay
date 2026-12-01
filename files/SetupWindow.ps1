@@ -37,7 +37,7 @@ function Read-TfOvl([string]$Path) {
 }
 
 function Get-TfHardware {
-    $hw = @{ Gpu = 'RTX'; Vram = ''; VramGb = '15.9'; Ram = ''; Battery = $false }
+    $hw = @{ Gpu = 'RTX'; Vram = ''; VramGb = '16'; Ram = ''; Battery = $false }
     try {
         $vc = @(Get-CimInstance Win32_VideoController -ErrorAction Stop)
         $pick = $vc | Where-Object { $_.Name -match 'NVIDIA|Radeon RX|Arc' } | Select-Object -First 1
@@ -52,7 +52,7 @@ function Get-TfHardware {
                 if ($q -and [uint64]$q -gt $max) { $max = [uint64]$q }
             } catch { }
         }
-        if ($max -gt 0) { $hw.Vram = '{0}GB' -f [math]::Round($max / 1GB); $hw.VramGb = '{0:0.0}' -f ($max / 1GB - 0.1) }
+        if ($max -gt 0) { $hw.Vram = '{0}GB' -f [math]::Round($max / 1GB); $hw.VramGb = '{0}' -f [math]::Round($max / 1GB) }
     } catch { }
     try {
         $sum = (Get-CimInstance Win32_PhysicalMemory -ErrorAction Stop | Measure-Object -Property Capacity -Sum).Sum
@@ -70,11 +70,11 @@ function New-TfContext([string]$Resolution, [string]$Cpu, $Hw) {
         '%GPU1 usage%' = '97'; '%GPU1 temperature%' = '68'; '%GPU1 clock%' = '2850'; '%GPU1 power%' = '245.0'
         '%GPU1 memory usage%' = '6.2'; '%GPU1 total memory%' = $Hw.VramGb
         '%CPU usage%' = '24'; '%CPU usage max%' = '61'; '%CPU temperature%' = '71'; '%CPU clock%' = '4820'; '%CPU power%' = '45.3'
-        '%RAM usage%' = '14.8'; '%Total RAM%' = '31.9'; '%RAM usage percent%' = '46'
-        '%FrametimeAvg%' = '8.3'; '%FrametimeMax%' = '14'; '%FrameratePresented1Dot0PLow%' = '98'; '%RealFPS%' = '60'; '%Battery%' = '76'
+        '%RAM usage%' = '14.8'; '%Total RAM%' = '32'; '%RAM usage percent%' = '46'
+        '%FrametimeAvg%' = '8.3'; '%FrametimeMax%' = '14'; '%FrameratePresented1Dot0PLow%' = '98'; '%RealFPS%' = '60'; '%FGMult%' = '2'; '%Battery%' = '76'
         '<FR>' = '120'; '<API>' = 'Direct3D12'; '<RES>' = $res
     }
-    $vis = @{ FGActive = $false; NotFG = $true; IsPresentMonDataAvailable = $true; HasBattery = [bool]$Hw.Battery }
+    $vis = @{ FGActive = $true; FGOff = $false; FGWait = $false; IsPresentMonDataAvailable = $true; HasBattery = [bool]$Hw.Battery }
     [pscustomobject]@{ Values = $v; Vis = $vis }
 }
 

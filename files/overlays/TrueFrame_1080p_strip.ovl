@@ -12,7 +12,7 @@ LockUserSettings=1
 EmbeddedImage=
 PingAddr=
 [General]
-Sources=41
+Sources=42
 Tables=0
 Layers=22
 [Source0]
@@ -159,7 +159,7 @@ ID=GPU1 memory usage
 [Source19]
 Name=GPU1 total memory
 Units=GB
-Format=%.1f
+Format=%.0f
 Formula=x/1024
 Provider=HAL
 ID=GPU1 total memory
@@ -173,7 +173,7 @@ ID=RAM usage
 [Source21]
 Name=Total RAM
 Units=GB
-Format=%.1f
+Format=%.0f
 Formula=x/1024
 Provider=HAL
 ID=Total RAM
@@ -241,69 +241,76 @@ Formula=if(validate(FGMult),FGMult>1,0)
 Provider=HAL
 ID=Stub
 [Source31]
-Name=NotFG
+Name=FGOff
 Units=
 Format=
-Formula=1-FGActive
+Formula=if(validate(FGMult),FGMult<2,0)
 Provider=HAL
 ID=Stub
 [Source32]
+Name=FGWait
+Units=
+Format=
+Formula=1-validate(FGMult)
+Provider=HAL
+ID=Stub
+[Source33]
 Name=RealFPS
 Units=FPS
 Format=%.0f
 Formula=FrameratePresented/FGMult
 Provider=HAL
 ID=Stub
-[Source33]
+[Source34]
 Name=IsPresentMonDataAvailable
 Units=
 Format=
 Formula=validate(x)
 Provider=PresentMon
 ID=msBetweenPresents
-[Source34]
+[Source35]
 Name=FrameratePresented1Dot0PLow
 Units=FPS
 Format=%.0f
-Formula=1000/percentile(msBetweenPresents,99)
+Formula=1000/percentile(msBetweenDisplayChange,99)
 Provider=HAL
 ID=Stub
-[Source35]
+[Source36]
 Name=FrameratePresented
 Units=FPS
 Format=%.0f
 Formula=
 Provider=PresentMon
 ID=FrameratePresented
-[Source36]
+[Source37]
 Name=HookFPS
 Units=
 Format=
 Formula=if(validate(Framerate),Framerate>0,0)
 Provider=HAL
 ID=Stub
-[Source37]
+[Source38]
 Name=FrametimeAvg
 Units=ms
 Format=%.1f
 Formula=swavg(msBetweenDisplayChange,60)
 Provider=HAL
 ID=Stub
-[Source38]
+[Source39]
 Name=FrametimeMax
 Units=ms
 Format=%.0f
 Formula=swmax(msBetweenDisplayChange,300)
 Provider=HAL
 ID=Stub
-[Source39]
+[Source40]
 Name=Battery
 Units=%
 Format=%.0f
 Formula=
 Provider=LHM
 ID=/battery/*/level/0,/battery/level/0
-[Source40]
+[Source41]
 Name=HasBattery
 Units=
 Format=
@@ -343,27 +350,27 @@ FixedAlignment=1
 Size=80
 TextColor=FF8A1E
 [Layer3]
-Name=FPS fg
-Text=<IF HookFPS><FR><ELSE>%FrameratePresented%<IF> (%RealFPS%)
-PositionX=-5
-PositionY=0
-ExtentX=-9
-ExtentY=-1
-ExtentOrigin=5
-FixedAlignment=1
-TextColor=FF8A1E
-VisibilitySource=FGActive
-[Layer4]
 Name=FPS
 Text=<IF HookFPS><FR><ELSE>%FrameratePresented%<IF>
 PositionX=-5
 PositionY=0
-ExtentX=-9
+ExtentX=-5
 ExtentY=-1
 ExtentOrigin=5
 FixedAlignment=1
 TextColor=FF8A1E
-VisibilitySource=NotFG
+[Layer4]
+Name=FG
+Text=FG x%FGMult%
+PositionX=-10
+PositionY=0
+ExtentX=-4
+ExtentY=-1
+ExtentOrigin=5
+FixedAlignment=1
+Size=80
+TextColor=C8C8CC
+VisibilitySource=FGActive
 [Layer5]
 Name=1% LOW label
 Text=1% LOW

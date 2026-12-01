@@ -50,14 +50,16 @@ S_HDR=110; S_SMALL=80
 SEP_SIZE=10   # separator layers hold a single space; a tiny text size keeps their background a thin line instead of a full text row
 C_GPU="5CD65C"; C_CPU="4DA6FF"; C_RAM="B67CF5"; C_SEP="3A3A40"
 
-# ---- words (the only language-dependent part). Units (MHz, W, GB, ms, FPS) stay Latin in every language ----
+# ---- words (the only language-dependent part). Units are translated too (MHz -> МГц); FPS, % and °C stay as they are ----
 TEXT={
  'en':dict(title='PERFORMANCE', ram='RAM', frametime='Frametime',
            usage='Usage', temp='Temp', clock='Clock', power='Power', vram='VRAM', maxcore='Max core',
-           used='Used', load='Load', ft='avg %FrametimeAvg%  max %FrametimeMax% ms'),
+           used='Used', load='Load', ft='avg %FrametimeAvg%  max %FrametimeMax% ms',
+           mhz='MHz', w='W', gb='GB', base='Base', fgoff='FG off', fgwait='FG: detecting...'),
  'ru':dict(title='МОНИТОРИНГ', ram='ОЗУ', frametime='Время кадра',
            usage='Загрузка', temp='Температура', clock='Частота', power='Потребление', vram='Видеопамять', maxcore='Макс. ядро',
-           used='Занято', load='Загрузка', ft='ср. %FrametimeAvg%  макс. %FrametimeMax% ms'),
+           used='Занято', load='Загрузка', ft='ср. %FrametimeAvg%  макс. %FrametimeMax% мс',
+           mhz='МГц', w='Вт', gb='ГБ', base='Базовый', fgoff='FG выкл.', fgwait='FG: определяется...'),
 }
 assert set(TEXT['en'])==set(TEXT['ru']), 'EN and RU word tables must have the same keys'
 if LANG not in TEXT: sys.exit(f'unknown --lang={LANG} (en | ru)')
@@ -88,9 +90,9 @@ sources=[
  src("GPU1 clock","MHz","HAL",ID="GPU1 clock"),
  src("GPU1 power","W","HAL",fmt="%.1f",ID="GPU1 power"),
  src("GPU1 memory usage","GB","HAL",fmt="%.1f",formula="x/1024",ID="GPU1 memory usage"),
- src("GPU1 total memory","GB","HAL",fmt="%.1f",formula="x/1024",ID="GPU1 total memory"),
+ src("GPU1 total memory","GB","HAL",fmt="%.0f",formula="x/1024",ID="GPU1 total memory"),
  src("RAM usage","GB","HAL",fmt="%.1f",formula="x/1024",ID="RAM usage"),
- src("Total RAM","GB","HAL",fmt="%.1f",formula="x/1024",ID="Total RAM"),
+ src("Total RAM","GB","HAL",fmt="%.0f",formula="x/1024",ID="Total RAM"),
  src("RAM usage percent","%","HAL",ID="RAM usage percent"),
  # PresentMon: lows (classic <FR10L>/<FR01L> only fill in benchmark mode), real fps, worst recent frametime
  src("msBetweenPresents","ms","PresentMon",ID="msBetweenPresents"),
@@ -105,10 +107,12 @@ sources=[
  src("PMp40","ms","HAL",fmt="%.1f",formula="percentile(msBetweenPresents,40)",ID="Stub"),
  src("FGMult","x","HAL",fmt="%.0f",formula="1+(PMp40<0.3*PMp90)+(PMp60<0.3*PMp90)+(PMp71<0.3*PMp90)",ID="Stub"),
  src("FGActive","","HAL",formula="if(validate(FGMult),FGMult>1,0)",ID="Stub"),
- src("NotFG","","HAL",formula="1-FGActive",ID="Stub"),
+ src("FGOff","","HAL",formula="if(validate(FGMult),FGMult<2,0)",ID="Stub"),
+ src("FGWait","","HAL",formula="1-validate(FGMult)",ID="Stub"),   # no PresentMon data yet: detection has nothing to work with
  src("RealFPS","FPS","HAL",fmt="%.0f",formula="FrameratePresented/FGMult",ID="Stub"),
  src("IsPresentMonDataAvailable","","PresentMon",formula="validate(x)",ID="msBetweenPresents"),
- src("FrameratePresented1Dot0PLow","FPS","HAL",fmt="%.0f",formula="1000/percentile(msBetweenPresents,99)",ID="Stub"),
+ # 1% Low of the frames that reached the screen: matches the big FPS number and the graph, also with frame generation
+ src("FrameratePresented1Dot0PLow","FPS","HAL",fmt="%.0f",formula="1000/percentile(msBetweenDisplayChange,99)",ID="Stub"),
  src("FrameratePresented","FPS","PresentMon",fmt="%.0f",ID="FrameratePresented"),
  # Some games (CS2, BF2042, Destiny 2 ...) do not allow RTSS's own hook-based frame counter, so <FR> stays empty there.
  # "Framerate" is RTSS's internal source behind <FR>: when it has no data, the big number falls back to PresentMon
@@ -169,42 +173,46 @@ if STYLE=='panel':
     G_MAX=50                 # fixed 0..50 ms scale (20 fps floor)
     G_FLAGS_LINE="0"         # plain line, newest sample on the right (flag 40 "mirrored" only flips scroll direction)
 
-    H=26+(3 if DEBUG else 0)
+    H=27+(3 if DEBUG else 0)
     lay("Background","",0,0,-W,-H,0,bg="FF1A1A1E")
     lay("Title small",T['title'],-L,0,-11,-1,3,C_VAL)
-    lay("DateTime","%Date%   %Time24%",-12,0,-13,-1,5,C_LBL,size=S_SMALL)
+    lay("Time","%Time24%",-12,0,-13,-1,5,C_LBL,size=S_SMALL)
     # sections are titled with the hardware name itself (RTSS macros %GPU% / %CPU% are filled per PC), like most game overlays.
     # The installer replaces %CPU% with a shortened name from Windows, because RTSS's own CPU name can be too long for the panel.
-    header(1,"%GPU%",C_GPU,right="%VRAM%")
+    header(1,"%GPU%",C_GPU)
     row(2,'usage',"%GPU1 usage% %",C_GPU)
     row(3,'temp',f"%GPU1 temperature% {DEG}",thr("GPU1 temperature",75,85))
-    row(4,'clock',"%GPU1 clock% MHz")
-    row(5,'power',"%GPU1 power% W")
-    row(6,'vram',"%GPU1 memory usage% / %GPU1 total memory% GB")
+    row(4,'clock',f"%GPU1 clock% {T['mhz']}")
+    row(5,'power',f"%GPU1 power% {T['w']}")
+    row(6,'vram',f"%GPU1 memory usage% / %GPU1 total memory% {T['gb']}")
     header(7,"%CPU%",C_CPU)
     row(8,'usage',"%CPU usage% %",thr("CPU usage",85,95))
     row(9,'maxcore',"%CPU usage max% %",thr("CPU usage max",90,98))
     row(10,'temp',f"%CPU temperature% {DEG}",thr("CPU temperature",85,95))
-    row(11,'clock',"%CPU clock% MHz")
-    row(12,'power',"%CPU power% W")
-    header(13,T['ram'],C_RAM,right="%RAM%")
-    row(14,'used',"%RAM usage% / %Total RAM% GB")
+    row(11,'clock',f"%CPU clock% {T['mhz']}")
+    row(12,'power',f"%CPU power% {T['w']}")
+    header(13,T['ram'],C_RAM)
+    row(14,'used',f"%RAM usage% / %Total RAM% {T['gb']}")
     row(15,'load',"%RAM usage percent% %",thr("RAM usage percent",85,95))
     header(16,T['frametime'],C_OR,right=T['ft'],rvis="IsPresentMonDataAvailable",rsize=S_SMALL)
     lay("Graph bg","",-L,-G_TOP,-(W-2*L),-G_H,0,bg="FF0E0E12")
     # one graph for every case: time between frames that actually reached the screen (correct with and without frame generation)
     lay("Graph line",f"<G=msBetweenDisplayChange,0,0,1,0,{G_MAX},{G_FLAGS_LINE}>",-L,-G_TOP,-(W-2*L),-G_H,0,"FF"+C_OR)
     Y=G_TOP+G_H
-    lay("FPS label","FPS",-L,-Y,-10,-2,3,C_VAL,size=160)
-    lay("FPS fg",FPS_TXT+" (%RealFPS%)",-11,-Y,-(W-11-L),-2,5,C_OR,size=150,vis="FGActive")
-    lay("FPS",FPS_TXT,-11,-Y,-(W-11-L),-2,5,C_OR,size=150,vis="NotFG")
-    # secondary numbers under the big FPS: small, like the rest of the footer
-    lay("Lows","1% Low: %FrameratePresented1Dot0PLow% FPS",-L,-(Y+2),-(W-2*L),-1,3,C_VAL,size=S_SMALL,vis="IsPresentMonDataAvailable")
-    lay("API","<API>   <RES>",-L,-(Y+3),-(W-2*L),-1,3,C_LBL,size=S_SMALL)
+    lay("FPS label","FPS",-L,-Y,-10,-2,3,C_VAL,size=S_HDR)      # the number is the point, the label stays smaller
+    lay("FPS",FPS_TXT,-11,-Y,-(W-11-L),-2,5,C_OR,size=150)
+    # frame generation line under the number, small and grey: base frame rate + multiplier, or the detection state
+    lay("FG",f"{T['base']} %RealFPS%  FG x%FGMult%",-L,-(Y+2),-(W-2*L),-1,5,C_LBL,size=S_SMALL,vis="FGActive")
+    lay("FG off",T['fgoff'],-L,-(Y+2),-(W-2*L),-1,5,C_LBL,size=S_SMALL,vis="FGOff")
+    lay("FG wait",T['fgwait'],-L,-(Y+2),-(W-2*L),-1,5,C_LBL,size=S_SMALL,vis="FGWait")
+    # 1% Low as a regular row (label left, value right), like every other number on the panel
+    lay("Lows label","1% Low",-L,-(Y+3),-(VX-L),-1,3,C_LBL,vis="IsPresentMonDataAvailable")
+    lay("Lows","%FrameratePresented1Dot0PLow% FPS",-VX,-(Y+3),-VW,-1,5,C_VAL,vis="IsPresentMonDataAvailable")
+    lay("API","<API>   <RES>",-L,-(Y+4),-(W-2*L),-1,3,C_LBL,size=S_SMALL)
     if DEBUG:
-        lay("dbg1","DBG mult %FGMult%  p40 %PMp40%  p90 %PMp90%",-L,-(Y+4),-(W-2*L),-1,3,C_LBL,size=70)
-        lay("dbg2","pres %FrameratePresented%  disp %FramerateDisplayed%",-L,-(Y+5),-(W-2*L),-1,3,C_LBL,size=70)
-        lay("dbg3","cf %DbgCF%  drop %DbgDrop% pct  lag %msReportingLag%/%DbgLag% ms",-L,-(Y+6),-(W-2*L),-1,3,C_LBL,size=70)
+        lay("dbg1","DBG mult %FGMult%  p40 %PMp40%  p90 %PMp90%",-L,-(Y+5),-(W-2*L),-1,3,C_LBL,size=70)
+        lay("dbg2","pres %FrameratePresented%  disp %FramerateDisplayed%",-L,-(Y+6),-(W-2*L),-1,3,C_LBL,size=70)
+        lay("dbg3","cf %DbgCF%  drop %DbgDrop% pct  lag %msReportingLag%/%DbgLag% ms",-L,-(Y+7),-(W-2*L),-1,3,C_LBL,size=70)
     lay("Cursor position placeholder",'" \b"',0,-H,0,0,0,fixed=False)
 
 else:
@@ -222,8 +230,8 @@ else:
         global x
         x+=n
     label("FPS",C_OR,4)
-    value("FPS fg",FPS_TXT+" (%RealFPS%)",9,C_OR,vis="FGActive",advance=False)
-    value("FPS",FPS_TXT,9,C_OR,vis="NotFG")
+    value("FPS",FPS_TXT,5,C_OR)
+    put("FG","FG x%FGMult%",4,5,C_LBL,size=S_SMALL,vis="FGActive")   # no words in the strip: only the multiplier
     gap()
     label("1% LOW",C_LBL,6,vis=PM)
     value("Lows","%FrameratePresented1Dot0PLow%",4,vis=PM)

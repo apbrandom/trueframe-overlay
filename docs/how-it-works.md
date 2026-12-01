@@ -35,7 +35,7 @@ k = 1 + [p40 < 0.3*p90] + [p60 < 0.3*p90] + [p71 < 0.3*p90]
 real FPS = presented FPS / k
 ```
 
-p40, p60 and p71 sit just below the 50%, 67% and 75% boundaries, so each extra frame generation step flips exactly one more test. The brackets are shown only when k > 1.
+p40, p60 and p71 sit just below the 50%, 67% and 75% boundaries, so each extra frame generation step flips exactly one more test. With k > 1 the panel shows a small grey line under the FPS number: base frame rate and multiplier (`Base 60  FG x2`). With k = 1 it says `FG off`, and `FG: detecting...` while there is no PresentMon data yet.
 
 **Why percentiles.** An earlier version used the standard deviation of the intervals, and a single one-second freeze was enough to fake a "frame generation" detection. Percentiles are rank based, so a few extreme frames cannot move them. The current method was checked on simulated frame sequences for k = 1 to 4, with and without stalls.
 
@@ -43,7 +43,7 @@ p40, p60 and p71 sit just below the 50%, 67% and 75% boundaries, so each extra f
 
 ## 1% Low
 
-`1% Low = 1000 / p99(msBetweenPresents)` over the last 1024 presented frames. The classic RTSS 1%/0.1% low counters are only filled in benchmark mode, so they are calculated here directly. With frame generation, the slowest present intervals are the gaps between real frames, so the value stays close to the lows of the rendered frames.
+`1% Low = 1000 / p99(msBetweenDisplayChange)` over the last 1024 frames that reached the screen. The classic RTSS 1%/0.1% low counters are only filled in benchmark mode, so they are calculated here directly. Display-to-display time is used for the same reason as in the graph: it matches the big FPS number with and without frame generation. (Present-to-present time would report the lows of the rendered frames only, so with frame generation on you would see "120 FPS, 1% Low 55" on a smooth game.)
 
 ## Frametime graph
 

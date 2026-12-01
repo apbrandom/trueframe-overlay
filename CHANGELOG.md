@@ -6,11 +6,14 @@ All notable changes to this project are documented here. Versions follow [Semant
 
 ### Added
 - **Setup window**: shows what will be installed (detected resolution, Windows language) with a live preview; **Install** uses these defaults, **Customize** lets you pick the resolution, style and language with the mouse or the arrow keys. In Russian when Windows is in Russian. The console questions remain as a fallback (`-Console`).
-- **Strip style**: one compact line at the top of the screen with FPS (and real FPS with frame generation), 1% Low, a mini frametime graph, GPU, CPU and RAM. It uses only abbreviations and units, so it works for every language. Chosen in the installer (`-Style strip`).
+- **Strip style**: one compact line at the top of the screen with FPS (and the frame generation multiplier), 1% Low, a mini frametime graph, GPU, CPU and RAM. It uses only abbreviations and units, so it works for every language. Chosen in the installer (`-Style strip`).
 - **Battery level** in the strip on laptops and handhelds, from LibreHardwareMonitor that comes with RTSS (the installer turns its battery sensors on). Hidden on PCs without a battery.
 
 ### Changed
-- Cleaner design: the GPU and CPU sections are titled with the hardware name itself (larger and easier to read than the small grey line before), sections are separated by thin lines, and 1% Low is a small line under the big FPS number. The VRAM and RAM size next to the section titles is larger.
+- Cleaner design: the GPU and CPU sections are titled with the hardware name itself (larger and easier to read than the small grey line before), sections are separated by thin lines, and 1% Low is a regular row under the FPS number. The VRAM and RAM size next to the section titles is gone (it repeated the memory rows), totals are rounded (`6.2 / 16 GB`). The header shows only the time.
+- **Frame generation line** instead of brackets: a small grey line under the FPS number shows the base frame rate and multiplier (`Base 60  FG x2`), `FG off` without frame generation, `FG: detecting...` while there is no data yet. The word "FPS" next to the number is smaller than the number.
+- **1% Low** is now calculated from the frames that reached the screen, like the graph, so it matches the big FPS number with frame generation.
+- Russian overlay: units are in Russian too (МГц, Вт, ГБ, мс).
 - The installer writes a short CPU name into the overlay (no vendor words, no built-in graphics, very long names cut with "..."), because RTSS's own CPU name could run past the edge of the panel.
 - Cleaner download: the archive holds only **TrueFrame Install**, **TrueFrame Uninstall**, the README files, the license and a `files` folder. Developer and GitHub service files are left out.
 - `install.cmd` / `uninstall.cmd` are now `TrueFrame Install.cmd` / `TrueFrame Uninstall.cmd`; the installer script, `TextSprites.ps1` and the overlays moved to `files/`.

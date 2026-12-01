@@ -6,67 +6,61 @@
 
 # TrueFrame Overlay
 
-**A ready-made overlay for RivaTuner Statistics Server (RTSS) that shows only what matters, calculated honestly:** your *real* FPS when frame generation is on, 1% Low, and the time between frames that actually reached the screen. One-click install, works in any game.
+A minimalist overlay for RivaTuner Statistics Server (RTSS) with labels in English or Russian.
 
 [![Release](https://img.shields.io/github/v/release/apbrandom/trueframe-overlay?include_prereleases&label=release)](https://github.com/apbrandom/trueframe-overlay/releases)
 [![License: MIT](https://img.shields.io/github/license/apbrandom/trueframe-overlay)](LICENSE)
 ![Windows 10 | 11](https://img.shields.io/badge/Windows-10%20%7C%2011-0078D4)
 
-<img src="docs/screenshot.png" alt="TrueFrame Overlay screenshot" width="320">
+<img src="docs/screenshot.png" alt="TrueFrame Overlay" width="320">
+
+## Design
+
+- **Two styles:** a panel in the corner of the screen or a one-line strip at the top.
+- **English or Russian** labels.
+- **Presets for 1080p, 1440p and 4K** with the same proportions.
+- **Colour warnings:** values turn yellow or red at high temperatures and loads.
+- **GPU and CPU names** are filled in automatically and shortened to fit the panel.
+
+## What it shows
+
+- **FPS.** With frame generation (DLSS, FSR) on, a small line under it shows the base frame rate and the multiplier: `Base 60  FG x2`.
+- **1% Low.**
+- **Frametime graph** with average and maximum values.
+- **GPU:** load, temperature, clock, power, VRAM.
+- **CPU:** load, busiest core, temperature, clock, power.
+- **RAM:** used memory and load.
+- **Battery level** on laptops and handhelds (in the strip).
 
 ## Install
 
-You need Windows 10 or 11. Takes about two minutes.
+You need Windows 10 or 11 and RTSS.
 
-1. **Install RTSS and start it.** Get it from the [official Guru3D page](https://www.guru3d.com/download/rtss-rivatuner-statistics-server-download/). When RTSS is running, its icon is in the system tray next to the clock.
-   You need *RivaTuner **Statistics Server***, not the old *RivaTuner v2.24*.
+1. **Install and start RTSS** from the [official Guru3D page](https://www.guru3d.com/download/rtss-rivatuner-statistics-server-download/). When it is running, its icon is in the system tray next to the clock.
+   You need *RivaTuner **Statistics Server***. The old *RivaTuner v2.24* will not work.
 2. **Download TrueFrame** and unzip it:
 
    <!-- update the version in this link on every release -->
    [![Download TrueFrame v0.3.0-beta](https://img.shields.io/badge/Download-TrueFrame_v0.3.0--beta-2ea44f?style=for-the-badge)](https://github.com/apbrandom/trueframe-overlay/archive/refs/tags/v0.3.0-beta.zip)
 
-3. **Run `TrueFrame Install`** in the unzipped folder and click **Yes** when Windows asks for administrator rights.
-   If Windows warns about a downloaded file, click *Run* (or *More info → Run anyway*).
-4. **In the TrueFrame window** click **Install** to use the detected settings, or **Customize** to pick the resolution, the style (detailed **panel** or compact **strip** at the top of the screen) and the language, with a live preview of how it will look.
-5. **Start a game.** The overlay appears by itself. **Ctrl+Shift+F10** shows or hides it.
+3. **Run `TrueFrame Install`** and allow it to run as administrator.
+   If SmartScreen shows a warning, click *More info → Run anyway*.
+4. **In the installer window** click **Install** to use the default settings, or **Customize** to choose the resolution, style and language with a live preview.
+5. **Start a game.** Press **Ctrl+Shift+F10** to show or hide the overlay.
 
 To remove TrueFrame, run **`TrueFrame Uninstall`**. It restores your previous RTSS settings.
 
-Something went wrong? See [Troubleshooting](#troubleshooting).
+## Compatibility
 
-## Why
-
-With DLSS Frame Generation and similar technologies, an FPS counter shows the *generated* frame rate: "120 FPS" can mean only 60 frames rendered by the game, and input latency follows the real number.
-
-TrueFrame detects frame generation automatically and shows both numbers: **`120 (60)`** = displayed (real). Without frame generation you see one number.
-
-### Only what matters
-
-Every number on the overlay is there because it answers a question you actually have while playing:
-
-- **Real FPS** — how many frames the game really renders. Input latency follows this number, not the generated one.
-- **1% Low** — the stutter you feel. An average can look great while the game still hitches.
-- **Frametime graph of the frames that reached the screen** — smoothness as you see it, also correct with frame generation.
-- **GPU load and the busiest CPU core** — where the limit is: GPU near 99% means the graphics card is the limit, one CPU core near 100% means the processor is.
-- **Temperatures, clocks, power, memory** — turn yellow and red only when they need your attention.
-
-Nothing else: no long sensor lists to read during a game.
-
-## Features
-
-- **Displayed and real FPS.** The real value in brackets appears only while frame generation is detected.
-- **1% Low** FPS.
-- **Frametime graph** of the frames that actually reached the screen, with average and worst frame time. Scrolls smoothly.
-- **GPU:** load, temperature, clock, power, VRAM. **CPU:** load, busiest core, temperature, clock, power. **RAM:** used and load. Hardware names are filled in for every PC.
-- **Yellow and red warnings** for high temperatures and loads.
-- **Presets for 1080p, 1440p and 4K** with the same proportions on every screen.
-- **Two styles:** a detailed panel (English or Russian) or a compact one-line strip at the top of the screen.
-- **Battery level** in the strip on laptops and handhelds.
-- **Only RTSS is needed.** No HWiNFO, no MSI Afterburner. Your previous RTSS settings are backed up.
+- **Beta.** Tested on one PC: RTX 5070 Ti and Ryzen AI 9 HX 370. Not tested on AMD or Intel graphics.
+- **Counter-Strike 2 is not supported yet:** the overlay does not appear in the game. A fix is in progress.
+- **Games with strict anti-cheat** (for example via FACEIT) may block the RTSS overlay.
+- **Frame generation is detected within about 10 seconds** after it is switched on or off.
+- **The graph and average values are 3 seconds behind** by design: frame data arrives unevenly, and the delay keeps the graph smooth. The main FPS number is live.
 
 ## Change resolution, style or language
 
-Run `TrueFrame Install` again and pick another resolution, style or language. It takes about 10 seconds.
+Run `TrueFrame Install` again and choose other settings.
 
 All presets are already in RTSS, so you can also switch there: *Setup → Plugins → OverlayEditor → Setup → Layouts → Load*, then pick a file in `RTSS\Plugins\Client\Overlays`: `TrueFrame_1080p.ovl`, `TrueFrame_1440p.ovl` or `TrueFrame_4k.ovl` for the English panel, the same name with `_ru` for the Russian panel and with `_strip` for the strip.
 
@@ -74,18 +68,11 @@ The overlay does not resize itself: RTSS layouts use fixed pixel sizes. If you p
 
 ## Troubleshooting
 
-- **"Unable to load driver RivaTuner64.sys" or a window titled "RivaTuner v2.24".** That is the wrong program: an old 2008 graphics card tuner with a similar name. Uninstall it, restart Windows and install RTSS ([step 1](#install)). Do not disable driver signature checks, it is not needed.
+- **"Unable to load driver RivaTuner64.sys" or a window titled "RivaTuner v2.24".** A different program is installed: an old graphics card tuner with a similar name. Uninstall it, restart Windows and install RTSS ([step 1](#install)).
 - **"RTSS was not found".** Install RTSS first. If it is installed in a custom folder, run `.\files\install.ps1 -RtssPath "D:\RTSS"` in PowerShell from the TrueFrame folder.
 - **"MSI Afterburner is running".** Close Afterburner (check the system tray too) and run `TrueFrame Install` again.
 - **You chose Russian but got English.** The installer could not draw the Russian words and fell back to English. Please [open an issue](https://github.com/apbrandom/trueframe-overlay/issues/new/choose) with a screenshot of the installer window.
-- **No overlay in the game.** Press **Ctrl+Shift+F10**, check that RTSS is running (tray icon), and read the anti-cheat note below.
-
-## Known limitations
-
-- **Frame generation detection needs about 10 seconds** after you switch it on or off: it analyses the last 1024 frames.
-- **The graph and the avg/max numbers are 3 seconds behind** by design. PresentMon, which provides the frame data, reports frames in batches with a variable lag; a fixed delay is what makes the graph scroll smoothly. The big FPS number is live.
-- **Counter-Strike 2 and a few other games** (BF2042, Destiny 2) do not allow RTSS's own frame counter. TrueFrame then switches the big FPS number to PresentMon automatically, so it works, but it is 3 seconds behind like the graph. Games with strict anti-cheat (for example FACEIT) may block the RTSS overlay itself.
-- **Beta, tested on one PC** (RTX 5070 Ti, Ryzen AI 9 HX 370). AMD and Intel graphics should work but are untested. The frame generation algorithm is validated on simulated frame data for 2x to 4x. Reports from other hardware and games are very welcome.
+- **No overlay in the game.** Press **Ctrl+Shift+F10**, check that RTSS is running and see [Compatibility](#compatibility).
 
 ## Reporting a problem
 
@@ -145,7 +132,7 @@ This writes the English `.ovl` files and the Russian `*_ru.template` files. The 
 
 ## About
 
-Made by Vadim ([@apbrandom](https://github.com/apbrandom)). Developed with the help of an AI assistant (Claude by Anthropic); the problem definition, design decisions and in-game testing are mine.
+Made by Vadim ([@apbrandom](https://github.com/apbrandom)). Developed with the help of an AI assistant (Claude by Anthropic); the problem definition, design and testing are mine.
 
 ## License
 
