@@ -12,7 +12,9 @@ A minimalist overlay for RivaTuner Statistics Server (RTSS) with labels in Engli
 [![License: MIT](https://img.shields.io/github/license/apbrandom/trueframe-overlay)](LICENSE)
 ![Windows 10 | 11](https://img.shields.io/badge/Windows-10%20%7C%2011-0078D4)
 
-<img src="docs/screenshot.png" alt="TrueFrame Overlay" width="320">
+<img src="docs/screenshot.png" alt="TrueFrame Overlay: English and Russian panels, strip">
+
+<sub>Left to right: English panel, Russian panel, Russian panel without frame generation. Bottom: the strip style.</sub>
 
 ## Design
 

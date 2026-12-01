@@ -12,7 +12,9 @@
 [![License: MIT](https://img.shields.io/github/license/apbrandom/trueframe-overlay)](LICENSE)
 ![Windows 10 | 11](https://img.shields.io/badge/Windows-10%20%7C%2011-0078D4)
 
-<img src="docs/screenshot.png" alt="TrueFrame Overlay" width="320">
+<img src="docs/screenshot.png" alt="TrueFrame Overlay: панели на английском и русском, полоска">
+
+<sub>Слева направо: английская панель, русская панель, русская панель без генерации кадров. Внизу — стиль «Полоска».</sub>
 
 ## Оформление
 
