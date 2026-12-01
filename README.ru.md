@@ -12,15 +12,20 @@
 [![License: MIT](https://img.shields.io/github/license/apbrandom/trueframe-overlay)](LICENSE)
 ![Windows 10 | 11](https://img.shields.io/badge/Windows-10%20%7C%2011-0078D4)
 
+<img src="docs/screenshot.png" alt="TrueFrame Overlay: панели на английском и русском, полоска">
+
+<sub>Слева направо: английская панель, русская панель, русская панель без генерации кадров. Внизу — стиль «Полоска».</sub>
+
+<details>
+<summary><b>Как это выглядит в игре</b></summary>
+
 <img src="docs/ingame.jpg" alt="TrueFrame Overlay в GTA V">
 
 <sub>Русская панель в GTA V, 3840×2160, генерация кадров x2.</sub>
 
+</details>
+
 ## Оформление
-
-<img src="docs/screenshot.png" alt="TrueFrame Overlay: панели на английском и русском, полоска">
-
-<sub>Примерный вид всех вариантов. Слева направо: английская панель, русская панель, русская панель без генерации кадров. Внизу — стиль «Полоска».</sub>
 
 - **Два стиля:** «Панель» сбоку экрана или «Полоска» в одну строку вверху экрана.
 - **Русский или английский язык** подписей.
