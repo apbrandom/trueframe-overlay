@@ -32,6 +32,28 @@ A minimalist overlay for RivaTuner Statistics Server (RTSS) with labels in Engli
 - **RAM:** used memory and load.
 - **Battery level** on laptops and handhelds (in the strip).
 
+## Reading the numbers
+
+**Base FPS.** PresentMon (part of RTSS) counts every frame shown on the screen, generated ones included. TrueFrame detects the frame generation multiplier from the rhythm of the frames: with FG x2 every game frame is followed by one generated frame with a near-zero interval, with x3 by two. Base FPS = displayed FPS / multiplier. It is the number of frames the game renders itself, and input latency follows it.
+
+- Base FPS is lower than FPS with frame generation off: frame generation itself uses part of the GPU. To judge GPU performance, turn frame generation off.
+- After frame generation is switched on or off, the multiplier updates within about 10 seconds.
+- Driver-level frame generation (AMD Fluid Motion Frames, NVIDIA Smooth Motion) may not be detected.
+
+**1% Low.** The FPS of the slowest 1% of the last ~1000 frames. If 1% Low is far below FPS, the game stutters even when the average FPS is high.
+
+**Frametime.** The interval between frames shown on the screen. A flat line means smooth motion, spikes are stutters. "avg" is the average over the last second, "max" the worst frame of the last 5 seconds.
+
+**CPU usage** is the average load of all cores. **Max core** is the load of the busiest core. Many games are limited by one or two cores: total usage can be 25% while one core is at 100%.
+
+**What limits FPS:**
+
+- GPU usage at 95–99%: the GPU is the limit. This is normal.
+- GPU usage clearly lower and max core near 100%: the CPU is the limit.
+- Both GPU and CPU usage low: most likely an FPS cap or V-Sync is on.
+
+**Colours.** Values turn yellow and red at GPU temperature from 75 and 85 °C, CPU temperature from 85 and 95 °C, CPU usage from 85 and 95%, max core from 90 and 98%, RAM from 85 and 95%.
+
 ## Install
 
 You need Windows 10 or 11 and RTSS.
@@ -55,7 +77,6 @@ To remove TrueFrame, run **`TrueFrame Uninstall`**. It restores your previous RT
 - **Beta.** Tested on one PC: RTX 5070 Ti and Ryzen AI 9 HX 370. Not tested on AMD or Intel graphics.
 - **Counter-Strike 2 is not supported yet:** the overlay does not appear in the game. A fix is in progress.
 - **Games with strict anti-cheat** (for example via FACEIT) may block the RTSS overlay.
-- **Frame generation is detected within about 10 seconds** after it is switched on or off.
 - **The graph and average values are 3 seconds behind** by design: frame data arrives unevenly, and the delay keeps the graph smooth. The main FPS number is live.
 
 ## Change resolution, style or language
