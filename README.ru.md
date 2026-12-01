@@ -1,3 +1,9 @@
+<div align="right">
+
+[![English](https://img.shields.io/badge/English-lightgrey)](README.md) [![Русский](https://img.shields.io/badge/%D0%A0%D1%83%D1%81%D1%81%D0%BA%D0%B8%D0%B9-2ea44f)](README.ru.md)
+
+</div>
+
 # TrueFrame Overlay
 
 **Готовый оверлей для RivaTuner Statistics Server (RTSS), где показано только важное и посчитано честно:** *реальный* FPS при генерации кадров, 1% Low и время между кадрами, которые реально дошли до экрана. Ставится в один клик, работает в любой игре.
@@ -6,8 +12,6 @@
 [![License: MIT](https://img.shields.io/github/license/apbrandom/trueframe-overlay)](LICENSE)
 ![Windows 10 | 11](https://img.shields.io/badge/Windows-10%20%7C%2011-0078D4)
 
-[English](README.md) · **Русский**
-
 <img src="docs/screenshot.png" alt="Скриншот TrueFrame Overlay" width="320">
 
 ## Установка
@@ -15,7 +19,7 @@
 Нужен Windows 10 или 11. Займёт около двух минут.
 
 1. **Установите и запустите RTSS.** Скачать его можно с [официальной страницы Guru3D](https://www.guru3d.com/download/rtss-rivatuner-statistics-server-download/). Когда RTSS работает, его значок виден в трее рядом с часами.
-   Нужен именно *RivaTuner **Statistics Server***, а не старый *RivaTuner v2.24*. Уже стоит MSI Afterburner? RTSS обычно ставится вместе с ним: закройте Afterburner и запустите RTSS отдельно (Пуск → RivaTuner Statistics Server).
+   Нужен именно *RivaTuner **Statistics Server***, а не старый *RivaTuner v2.24*.
 2. **Скачайте TrueFrame** и распакуйте:
 
    <!-- обновлять версию в этой ссылке при каждом релизе -->
